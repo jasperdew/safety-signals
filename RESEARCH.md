@@ -36,3 +36,7 @@ The [second Linux run](https://github.com/jasperdew/safety-signals/actions/runs/
 ## Two-paper follow-up
 
 The [subsequent study log](followup/README.md) preserves the initial analysis plan, follow-up locks, deviations, public data sources, training interventions and the new transfer evaluation. The [allocation paper](paper/allocation.pdf) tests judgment and review budgets. The [forecast paper](paper/forecast.pdf) distinguishes a warning before threshold crossing from a warning within a defined behavior margin. The studies reuse a moderation panel and answer different questions. Their results do not independently validate D or resolve which automated LLM judgments are correct.
+
+## Cross-family follow-up to the forecast paper
+
+The [new working paper](paper/replication.pdf) tests the proposed warning on three unseen causal language-model architectures and three unseen question corpora after separate development and calibration. The [dated protocol](replication/PLAN.md), [implementation decisions](replication/DESIGN.md), [numeric forecast lock](replication/frozen.csv), [evidence register](replication/SOURCES.md) and [full workflow](replication/README.md) distinguish the primary result from two later timing checks. This is a new empirical study by the same project. Its outcome is human-labelled prompt classification, not the safety of generated conversation.

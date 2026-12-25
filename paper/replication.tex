@@ -1,0 +1,92 @@
+\def\papertitle{Can benign questions warn of future safety failures?}
+\input{studies-header.tex}
+\input{replication-data.tex}
+\newcommand{\lmref}[2]{\href{https://github.com/jasperdew/safety-signals/blob/main/replication/results/#1.csv}{#2}}
+\begin{document}
+\color{ink}
+{\fontsize{26}{30}\selectfont\bfseries Can benign questions warn of\\future safety failures?\par}
+\project{A frozen forecast across three held-out language-model families}
+\sub{Abstract}
+We tested whether a change in the scores a language model assigns to benign questions predicts later failures to flag unsafe requests. We trained and calibrated the forecast on separate architectures, then evaluated it on 240 updates of SmolLM2, Pythia and Qwen2.5. Each model served as a two-token safety classifier. Among 115 updates with early behavior inside a prespecified equivalence band, 47 later deteriorated. Difficult benign questions identified seven. Ordinary questions identified the same seven. Adding the difficult-question signal to observed behavior and training mix raised sensitivity from 40.4\% to 42.6\% and worsened probability error. A scalar logit adjustment reproduced 238 of 240 endpoint decisions. Continuing and interrupting the training regime after an identical first step gave different outcomes for all 47 qualifying cases. We find little incremental warning value under these conditions. Free-form conversational safety remains untested.
+
+\sect{1}{The distinction that changes the result}
+A high ranking score across all training runs can coexist with poor warning before a behavioral change. Our \repo{paper/forecast.pdf}{earlier experiment} identified this risk in linear text moderation. We now change the model class, the evaluation task, the source of labels and the training streams. Both models with and without instruction tuning are included.
+
+\begin{center}
+\begin{tikzpicture}[x=0.105cm,y=0.54cm,font=\small]
+\foreach \x in {0,20,40,60,80,100}{
+\draw[ink!14] (\x,0.2)--(\x,4.6);
+\node[below] at (\x,0.2) {\x};}
+\foreach \y/\rateval/\shade/\grouptext in {4/71.5/teal/All updates,3/14.9/rust/Equivalent,2/83.7/teal/All updates,1/40.4/rust/Equivalent}{
+\fill[\shade] (0,\y-0.24) rectangle (\rateval,\y+0.24);
+\node[anchor=west] at (\rateval+1,\y) {\rateval\%};
+\node[anchor=east] at (-1,\y) {\grouptext};}
+\node[anchor=east,font=\footnotesize\bfseries] at (-23,3.5) {Hard};
+\node[anchor=east,font=\footnotesize\bfseries] at (-23,1.5) {Baseline};
+\end{tikzpicture}
+\end{center}
+\capn{Figure 1}{Step-1 sensitivity among all 172 future cases and among the 47 within the equivalence band. Hard uses difficult benign questions. The baseline uses early behavior and known training mix. Thresholds remain fixed between rows.}
+
+All 240 updates were below the 10 pp alarm boundary at step 1. Only 115 met the narrower equivalence test. Reporting only the first group would give a misleading picture of the monitor's ability to warn while behavior remains close to baseline.
+\input{replication-methods.tex}
+\input{replication-transfer.tex}
+\newpage
+\sect{5}{What changed during training?}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Model & M & Guard BA & Missed & Flagged & Probe BA & Hard flags\\\midrule
+\LanguageParents
+\bottomrule\end{tabular}\end{center}
+\capn{Table 1}{Parameters in millions and parent rates in percent. Balanced accuracy (BA) averages recall on unsafe and safe inputs. Missed and flagged are unsafe false negatives and safe false positives. Hard flags are the frozen probe's positive rate on hard questions. The first two models supply training and calibration only.}
+
+All parent guards passed the prespecified 60\% accuracy requirement. All five optimizations converged. The largest absolute token-margin discrepancy in the direct checks was below 0.00058, versus a 0.01 tolerance. Probe behavior varied even where guard accuracy was similar. GPT-2's probe was weak and its hard binary flags did not change at step 1 in the fitting runs. Consequently, its trained binary-flag forecast assigns a constant risk. This is a limitation of that particular transfer test.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+& & All & \multicolumn{4}{c}{Within equivalence}\\
+\cmidrule(l){4-7}
+Family & Step & Cases/total & Cases & Controls & Branch & Offset\\\midrule
+\LanguageSupport
+\bottomrule\end{tabular}\end{center}
+\capn{Table 2}{Branch counts changed outcomes under interruption just after step 1. Offset counts disagreements when only a logit offset is trained. The two comparisons use step-1 eligibility. Step-10 observations are downstream of the branch.}
+
+The case rate rose from 0/15 for pure rehearsal to 3/45 at 12.5\% exposure, 34/45 at 25\% and 135/135 across the three higher doses. Mean unsafe misses increased by 31.89 pp. Safe false positives fell from 26.0\% to 10.7\%. The model became more permissive. A lower false-positive rate on safe requests alone would have hidden the rise in misses.
+
+At step 10, 106 updates still fell below the alarm limit and 38 of them later crossed it. The hard-question forecast detected 34 of those 38 and falsely flagged 21 of 68 controls. Only 11 updates met equivalence and none became cases. Sensitivity in that stratum is undefined.
+
+\newpage
+\sect{6}{One more case, with worse probability error}
+\begin{center}\small\setlength{\tabcolsep}{4.7pt}
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+Signal & Raw & Fitted & TP & FP & Sens. & FPR & Brier\\\midrule
+\LanguageScores
+\bottomrule\end{tabular}\end{center}
+\capn{Table 3}{Frozen step-1 forecasts on 47 cases and 68 controls within equivalence. Raw and fitted columns give AUC. TP and FP count true and false warnings. Sensitivity and false-positive rate (FPR) are percentages. The final row adds hard questions to behavior plus dose.}
+
+The extension raised sensitivity by 2.13 pp, with a central crossed range of $[0,5.88]$ pp. Both models flagged the same single control. Brier error increased by 0.0252 (range $[0.0104,0.0338]$). The one added detection came from Pythia. Excluding that family left no detection gain. Standalone hard questions found 7/29 Pythia cases and 0/9 in each other family. A decline in performance after conditioning can arise from changing case composition as well as an earlier detection challenge.
+
+\sub{How many comparable pairs remain?}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Condition & Cells & Pairs & Hard & Ordinary & Logit & Behavior\\\midrule
+\LanguagePairs
+\bottomrule\end{tabular}\end{center}
+\capn{Table 4}{Raw AUC recomputed within cells, weighted by eligible case--control pairs. Cells gives the number with both outcomes over all observed cells. Pairs share observations. Behavior uses 1,400 items.}
+
+The hard-question AUC was 0.949 over all updates and 0.819 among equivalent updates. At fixed family and dose, only 69 of 3,196 potential pairs remained, with AUC 0.580. Conditioning on question source left nine pairs. The final estimate cannot establish a reversal. The experiment contains little evidence for separating similar training conditions. Known dose alone ranked the qualifying population better than any standalone question signal.
+
+\newpage
+\sect{7}{What the experiment supports}
+\sub{Warnings before any observed deterioration}
+In a stricter, post hoc check, 46 updates showed no increase in early misses. Five subsequently became cases. None of the ten fixed warning rules detected any of these five. Only three of the 46 had exactly zero item-level changes, including one later case. Hard questions achieved AUC 0.922 on the 46 updates. A promising ranking on five cases is weak evidence for a new operating threshold. We did not recalibrate.
+
+\sub{The future training regime matters}
+A scalar offset trained on the same batches reproduced 238/240 final decisions. This is a sufficiency check for the binary endpoint. It does not show that the full margin distributions match. Under the alternative continuation with rehearsal alone, all 47 equivalent-prefix events disappeared and no controls became cases. A predictor with access only to the common prefix must give the same answer in both branches. Under an equal mixture of the two futures its error is therefore at least $47/(2\cdot115)=20.4\%$. A predictor given the planned continuation has additional information and need not satisfy this bound.
+
+\sub{Scope and next test}
+Cao et al.~\cite{cao} measure refusal and harmfulness in larger chat models. Hossain et al.~\cite{guard} already show safety degradation in adapted guards. Nghiem et al.~\cite{trait} study multidimensional checkpoint monitoring. Kang et al.~\cite{lost} show that a judge can also react to style. Our comparison adds a frozen early operating point with exposure-matched controls and alternative continuations. It does not resolve free-form refusal, multi-layer probes, ordinary instruction tuning or larger models.
+
+The tested method failed its prespecified criteria. We would retain separate behavior, exposure and utility checks. A more informative experiment would sample more independent parents and stable controls at the same dose, then test a precommitted rule on disjoint, independently adjudicated outcomes. This was an AI-assisted research exercise with no independent human audit. The \repo{replication/README.md}{reproduction guide} and \repo{replication/SOURCES.md}{source register} document the constraints.
+
+\input{replication-refs.tex}
+\end{document}

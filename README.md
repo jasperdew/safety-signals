@@ -1,6 +1,14 @@
 # Safety Signals
 
-## Two follow-up working papers
+## New cross-family replication
+
+**[Can benign questions warn of future safety failures?](paper/replication.pdf)** · [LaTeX](paper/replication.tex) · [Study plan](replication/PLAN.md) · [Measurements and reproduction](replication/README.md)
+
+We fitted and calibrated a warning rule on GPT-2 and GPT-Neo, then tested it on 240 SmolLM2, Pythia and Qwen2.5 updates. The models made binary safety decisions about requests. In the 115 updates with early behavior inside the two-point margin, 47 later deteriorated. Difficult and ordinary questions each identified the same seven. Adding difficult questions to observed behavior and training exposure detected **20 rather than 19 of 47**, with one false alarm in either case. The combined forecast missed the locked sensitivity and incremental-value targets and worsened probability error.
+
+[Paired comparisons](replication/results/paired.csv) · [Decision criteria](replication/results/decision.json) · [Model runs](https://github.com/jasperdew/safety-signals/actions/runs/51761212374) · [Data rights and external evidence](replication/SOURCES.md)
+
+## Two earlier working papers
 
 **[How many safety regressions can a lab afford to find?](paper/allocation.pdf)** · [LaTeX](paper/allocation.tex) · [Decision tables](followup/outputs/policies.csv)
 
