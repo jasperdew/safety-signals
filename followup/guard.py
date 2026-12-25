@@ -121,6 +121,7 @@ def evolve(X,topic,w,b,seed,dose):
 
 
 def experiment():
+    OUT.mkdir(exist_ok=True)
     rows=[]; items=[]
     for phase_idx,(phase,pools) in enumerate(partitions()):
         for slot,(analyzer,lo,hi,binary) in enumerate(CONFIG[phase_idx]):
