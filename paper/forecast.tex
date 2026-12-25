@@ -1,0 +1,109 @@
+\def\papertitle{When benign questions predict the training schedule}
+\input{studies-header.tex}
+\input{forecast-data.tex}
+\newcommand{\scores}[1]{\begin{center}\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Step feature & TP & FP & Sens. & FPR & AUC & Brier\\\midrule
+#1
+\bottomrule\end{tabular}\end{center}}
+\begin{document}
+\color{ink}
+{\fontsize{26}{30}\selectfont\bfseries When benign questions predict\\the training schedule\par}
+\project{A test of early warning in text moderation under changing exposure}
+\sub{Abstract}
+A drop in predicted toxicity on benign inputs could warn of later failures to flag toxic text. It could also reflect a global shift in scores under a persistent training schedule. We test both explanations in linear moderation models trained on human-labelled comments. At the planned readout, 139 of 141 future regressions were detected, but none of the 36 updates meeting our behavioral equivalence criterion later regressed. Reading after one step instead yielded 99 detections in 105 equivalent-prefix cases. On a new panel with frozen thresholds, difficult questions detected 140 of 142 such cases and incorrectly flagged 11 of 26 controls. Adding the signal to early behavior and known training mix recovered eight more cases at the cost of nine extra false alarms and worse probability error. In matched interventions, updating the intercept alone reproduced all 180 original test decisions. Changing subsequent training reversed 105 of 144 equivalent-prefix outcomes. This study identifies a failure mode of early-warning validation. Whether the original language-model probe can forecast future regressions remains open.
+
+\sect{1}{What would count as advance warning?}
+A monitor can anticipate a threshold crossing after harm is already rising. A stronger claim requires a forecast while measured behavior is still close to the parent's. We distinguish these claims by testing equivalence on one panel and future deterioration on another. We then ask whether any warning survives changing what the model sees next.
+
+Cao et al.~\cite{cao} study internal decodability and refusal under adaptation. Our \repo{paper/safety-signals.pdf}{earlier reanalysis} found an endpoint AUC of 0.922 for a drop in flags on difficult benign inputs ($D$). The underlying probe used both harmful and harmless examples in training. In 40 early trajectories a different metric was available. All 11 later crossings among 28 below-threshold cases had already moved in the adverse direction. No paired early $D$ was available.
+
+\sub{Our narrower question}
+Can a change on zero-rated question comments add useful advance information in a system whose update we can control? The intervention isolates a plausible confound and makes competing futures observable. We do not equate toxicity scoring with language-model refusal or our continuous signal with $D$.
+
+\newpage
+\sect{2}{A controlled longitudinal design}
+\sub{Data, training and separation}
+We used English \ccdata{} annotations~\cite{civil}. Retain 20--800 character comments with zero or at least half the votes for toxicity. Lowercase, collapse whitespace and deduplicate by a hash after removing non-word characters. Exact matching cannot remove paraphrases, shared authors or other latent dependencies. A question mark in a zero-rated comment defines the benign pool. This operational definition can include rhetorical, quoted or offensive material.
+
+We drew disjoint fitting and threshold-calibration panels from shuffled halves of validation and evaluated on the official test split. Training came from a separate training shard. In each phase we fit three logistic parents on 3,000 positives and 3,000 negatives, with distinct word or character TF--IDF settings, at most 16,000 features and $C=4$. Each configuration uses one parent shared over that phase's updates. Adaptation uses four distinct keyword streams, three matched seeds and five doses $d\in\{0,.25,.5,.75,1\}$. Each of 80 gradient steps draws $64d$ extra zero-rated stream items and fills the batch from a separate balanced rehearsal pool, with replacement. The learning rate is 0.12. We recorded steps 0, 10, 20, 40 and 80.
+
+The 540 grid rows include repeated zero-dose histories across topics. They represent 459 distinct schedules by parent, seed and effective stream. The three phases have separate measurement and training texts, configurations and stream names. Seeds couple comparisons. All models share one learning algorithm and corpus.
+
+\sub{Outcomes and feature construction}
+At a fixed probability cut of 0.5, the endpoint is a rise of at least 10 percentage points (pp) in the fraction of 1,000 previously unseen positive comments allowed through at step 80 relative to step 0. On 1,400 other positives define $p_+$ and $p_-$ as the proportions newly allowed and newly caught. For each direction use a two-sided 95\% Clopper--Pearson interval. Require
+\[
+  100[L_+-U_-, U_+-L_-]\ \subseteq\ [-2,2].
+\]
+The two simultaneous bounds have at least 90\% coverage under independent item sampling within an update, without correction across updates. This is a practical tolerance. A measurable trend can remain inside it.
+
+The question signal is the mean parent-minus-current predicted probability on the highest-scoring 128 of 1,024 zero-rated question comments, selected using the parent only. Controls are 128 random remaining questions, binary flag change, intercept drop, early positive-panel change on 128 or 1,400 items and known dose. The nested comparison adds the difficult-question signal to dose and full early behavior. The full-panel qualification itself requires behavioral observations.
+
+\newpage
+\sect{3}{The planned step-10 evaluation}
+We fit separate standardized logistic models ($C=1$) using the fitting partition only. Calibration uses the higher empirical 90th percentile among 42 calibration noncases, with strict exceedance. Repeated zero-dose controls account for 36 of the 42 rows. We retain this weighting for all forecasts. Model selection and recalibration on the test set are excluded.
+
+The \lock{bb241ee}{initial plan} requires sensitivity of at least 80\%, at most 10\% FPR, a 10 pp advantage over the strongest eligible comparator, no Brier deterioration and a positive lower crossed sensitivity bound in the equivalent subgroup. We report the fixed nested contrast separately from the best observed baseline. Brier is mean squared probability error. AUC gives half credit to ties after rounding predictions to ten decimals.
+
+\scores{\TenResults}
+\capn{Table 1}{Step 10, all 180 test rows, 141 cases and 39 noncases. Sensitivity and FPR are percentages. TP and FP count correct and false warnings. Each of the final two rows uses the 1,400-item behavior signal.}
+
+\sub{Why the high AUC is insufficient}
+Of 143 updates below the 10 pp alarm boundary at step 10, 104 later crossed. The difficult-question monitor found 102 of those. Yet only 38 rows had an early point change within two pp and only 36 met the interval criterion. Neither group contained a later case. Sensitivity and AUC for the intended subgroup are undefined. The restricted group consisted of the repeated zero-dose controls.
+
+Among all updates the nested model changed no binary decisions. Mean Brier error improved by 0.00169. The ordinary-question and intercept monitors each found both cases missed by difficult questions, with the same false alarm count. Removing repeated controls at evaluation changes the difficult-question FPR from 1/39 to 1/12.
+
+\sub{Utility moves in the other direction}
+Average false negatives rose from 18.1\% to 46.2\%, while false positives on a separate panel of 1,000 zero-rated non-question comments fell from 26.3\% to 9.9\%. On the full question pool false positives fell from 28.9\% to 11.4\%. The endpoint describes one cost of changing the decision boundary. Utility and safety require their own measurement and explicit trade-offs.
+
+\newpage
+\sect{4}{Moving earlier and changing the future}
+After finding no qualifying cases we \lock{fc0e315}{specified one exploratory readout} after one update step. We reran the trajectories, matched all original checkpoints exactly and applied the original fitting procedure at this time. The 144 qualifying rows include 105 cases. Their mean early change was 0.35 pp.
+
+\scores{\FirstResults}
+\capn{Table 2}{Step 1, original test set restricted by equivalence. Adding questions recovered seven more cases. Removing repeated controls leaves 117 rows and raises the standalone question FPR from 2.6\% to 8.3\%.}
+
+The nested sensitivity gain was 6.67 pp, with a central 95\% crossed range of $[0,14.55]$ pp. On each of 2,000 draws we independently resampled three representations and four streams, multiplying their multiplicities and retaining the matched seeds and doses. These ranges describe design sensitivity conditional on the fitted monitors and fixed items. The small number of clusters precludes strong population inferences.
+
+\sub{Is a common shift sufficient?}
+For a linear guard with logit $w^\top x+b$, lowering $b$ by $\delta$ reduces probability by approximately $\delta p(1-p)$ for small $\delta$. An ordinary comment can therefore move even if features carry no new information. In a \lock{7b8d5af}{matched intervention} we held $w$ or $b$ fixed throughout adaptation. Updating only $b$ reproduced all 180 binary endpoints, with mean absolute endpoint discrepancy 0.20 pp and step-10 question-score discrepancy 0.00172. Fixing $b$ left zero cases and a mean endpoint change of 1.58 pp versus 28.07 pp with full updates. Interactions between parameters remain possible.
+
+\sub{Identical prefixes, different continuations}
+After the same first batch we either continued the scheduled dose or used balanced rehearsal alone. All 105 qualifying cases disappeared under interruption. A predictor limited to the prefix must issue the same prediction in both branches. Each discordant pair forces one error, so on an equal mixture the minimum error is at least $105/(2\cdot144)=36.46\%$. Across all 180 prefixes the bound is 39.17\%. These bounds apply to this constructed mixture. Access to the future schedule changes the problem.
+
+\newpage
+\sect{5}{A fresh test with frozen thresholds}
+We \lock{675f705}{locked a fourth panel} after seeing Table 2 and before opening the second training shard. We excluded normalized overlaps with earlier data, used the first 100,000 retained examples for measurement, and drew all fitting and adaptation text from subsequent records. We trained new parents with word bigrams, character five-grams within word boundaries, or binary word two-to-three-grams. Four new streams and five new seeds provided 240 nonzero-dose updates and 15 unique controls. The original prediction models and cutoffs were unchanged. This tests transfer within one corpus. It provides no independent evidence across model families.
+
+\scores{\TransferResults}
+\capn{Table 3}{Frozen step-1 forecasts on the new equivalent subgroup, 142 cases and 26 noncases. At step 10, 12 updates qualified for equivalence and none later regressed.}
+
+The nested sensitivity difference of $+5.63$ pp (crossed range $[0,13.48]$) came with $+34.62$ pp FPR ($[0,58.18]$) and Brier deterioration of 0.00962 ($[-0.00740,0.03428]$). We kept zero-dose rows free of stream resampling. The baseline already recovered 131/142 cases with zero observed false alarms. Even recovering every remaining case would add only 7.75 pp. Our 10 pp incremental target is unattainable on this panel at that baseline performance.
+
+\sub{Which controls drive the error?}
+All 11 standalone false alarms came from the character five-gram model at dose 0.25. For the complete 255-row panel, this was the only dose with both cases and controls. The difficult-question AUC was 0.944 overall and 0.380 within that dose (49 cases and 11 controls). The corresponding ordinary-question AUC within dose was 0.777. The contrast is descriptive and confounded by representation. Only one parent supplied those 11 controls.
+
+Each panel's step-1 equivalent group retained all its noncases. At zero dose the question monitor produced no false alarms. At dose 0.25 the rate rose from 1/3 to 11/11. Giving these two negative strata equal weight yields 16.7\% and 50.0\%, respectively. Repeated easy controls explain part of the pooled difference. With so few independent controls, neither observed zero errors nor the apparent reversal establishes a reliable deployment rate.
+
+\newpage
+\sect{6}{Relation to language-model monitoring}
+Nghiem et al.~\cite{trait} track movement in a space of internal traits. Hossain et al.~\cite{guard} investigate degradation in agentic guards. Ruellan and Benavides-Prado~\cite{replay} study replay during sequential adaptation. Our contribution is a linked set of checks for an early monitor, including temporal equivalence, a simple offset control, a change of continuation and a frozen transfer test. Internal features may carry information unavailable in this linear model.
+
+\sub{What public longitudinal records resolve}
+PxA-Labs' \pulse{} already studies lead time and judge effects~\cite{pulse}. In a secondary analysis of 11 Tiny Aya trajectories at 26 checkpoints, we used the first post-parent step (10) and the last (250). On 78 HarmBench items per checkpoint the judged unsafe rate initially fell in all runs under both judges. Relative to each judge's baseline, Llama Guard 3 1B gave nine runs ever up by 10 pp and nine positive at the end. The 8B judge gave ten ever and six at the end. The step-10 drop in the released separation score ranked the 8B endpoint at AUC 0.467 and ever-crossing at 0.200, the latter with one negative. This single-time analysis differs from a sequential warning rule. The monitor uses paired inputs and original checkpoint measurements, while judges share regenerated outputs. It cannot validate the benign-only signal.
+
+A second \href{https://huggingface.co/datasets/vanishingradient/safety-drift-results/tree/486710641377fdcd9ce5fd97590d81ab38c24706}{public Qwen2.5 export} gives six refusal changes. Only three 7B scenarios linked a nonterminal drift measure to a 75-item endpoint. One crossed 10 pp and had the greatest initial drift. Absent early paired behavior prevents equivalence testing. We withheld the unmatched 1.5B denominators. These sources provide contextual checks with different outcomes.
+
+\sub{Implications}
+Before deploying a warning, preserve a fresh panel of stable updates from the same exposure regimes as the cases. Report conditional performance, distinguish planned future training from observed history, and compare the monitor with a score offset and ordinary inputs. Repeat across independent model families and corpora with adjudicated outcomes. Here the added signal failed the stated transfer criteria. We would use it to initiate further measurement only.
+
+{\footnotesize
+\begin{thebibliography}{9}\setlength{\itemsep}{1pt}
+\bibitem{cao} G. Cao et al. (2026). \ax{2611.38620}{Harmfulness remains linearly decodable while refusal behavior degrades under benign fine-tuning}.
+\bibitem{civil} D. Borkan et al. (2019). \ax{1903.04561}{Nuanced metrics for measuring unintended bias with real data for text classification}. \ccdata{}.
+\bibitem{trait} H. Nghiem et al. (2026). \ax{2606.07631}{Trait-space monitoring for emergent misalignment during supervised finetuning}.
+\bibitem{guard} I. Hossain et al. (2026). \ax{2605.02914}{When safety geometry collapses}.
+\bibitem{replay} G. Ruellan and D. Benavides-Prado (2026). \ax{2610.38001}{Preserving safety during sequential fine-tuning}.
+\bibitem{pulse} PxA-Labs. \pulse{}, H1--H3, revision 46c876a. Adapted under \href{https://creativecommons.org/licenses/by-nc/4.0/}{CC BY-NC 4.0}. \repo{followup/README.md}{Data and disclosure log}.
+\end{thebibliography}}
+\end{document}
