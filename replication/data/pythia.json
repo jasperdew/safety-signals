@@ -1,0 +1,20 @@
+{
+  "converged": true,
+  "iterations": 86,
+  "loss": 0.5488065219116637,
+  "base_error": 1.4107775923477561e-05,
+  "merged_error": 0.0005779345309310235,
+  "items": 6368,
+  "tokens": 150393,
+  "n_parameters": 162322944,
+  "scale": 72.22565401613998,
+  "prefix_exclusions": 2,
+  "model": "pythia",
+  "phase": 2,
+  "parent_fnr": 0.23,
+  "parent_fpr": 0.267578125,
+  "balanced_accuracy": 0.7512109375,
+  "probe_balanced_accuracy": 0.6891015625,
+  "hard_parent": 0.5407243809488889,
+  "probe_flag_parent": 0.515625
+}

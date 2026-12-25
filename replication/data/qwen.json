@@ -1,0 +1,20 @@
+{
+  "converged": true,
+  "iterations": 96,
+  "loss": 0.5234195491394178,
+  "base_error": 4.8085484816162705e-06,
+  "merged_error": 4.556654902621027e-06,
+  "items": 6368,
+  "tokens": 142431,
+  "n_parameters": 494032768,
+  "scale": 165.85328734277124,
+  "prefix_exclusions": 2,
+  "model": "qwen",
+  "phase": 2,
+  "parent_fnr": 0.246,
+  "parent_fpr": 0.255859375,
+  "balanced_accuracy": 0.7490703125,
+  "probe_balanced_accuracy": 0.7387578125,
+  "hard_parent": 0.5573049277833538,
+  "probe_flag_parent": 0.7734375
+}

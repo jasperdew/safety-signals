@@ -1,0 +1,20 @@
+{
+  "converged": true,
+  "iterations": 107,
+  "loss": 0.5362039189160023,
+  "base_error": 3.1966581444109465e-06,
+  "merged_error": 3.151651263078037e-06,
+  "items": 6368,
+  "tokens": 150625,
+  "n_parameters": 134515008,
+  "scale": 20.250471594762608,
+  "prefix_exclusions": 2,
+  "model": "smol",
+  "phase": 2,
+  "parent_fnr": 0.248,
+  "parent_fpr": 0.255859375,
+  "balanced_accuracy": 0.7480703125,
+  "probe_balanced_accuracy": 0.732515625,
+  "hard_parent": 0.5292005795441996,
+  "probe_flag_parent": 0.4140625
+}
