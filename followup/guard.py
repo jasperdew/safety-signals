@@ -100,14 +100,14 @@ def partitions():
 
 
 def evolve(X,topic,w,b,seed,dose,mode="full"):
-    if mode not in ("full","bias","weights"): raise ValueError(mode)
+    if mode not in ("full","bias","weights","prefix","stop"): raise ValueError(mode)
     # Random streams coupled across doses. Batch of 64, balanced replay in expectation.
     rng=np.random.default_rng(seed)
     yield 0,w,b
     for step in range(1,81):
         idx=rng.integers(0,6000,64)
         tidy=rng.integers(0,X[topic].shape[0],64)
-        n=int(64*dose)
+        n=0 if mode=="stop" and step>1 else int(64*dose)
         grad=np.zeros_like(w)
         offset=0.
         for mat,truth in [(X['replay'][idx[n:]],idx[n:]>=3000),
@@ -118,7 +118,7 @@ def evolve(X,topic,w,b,seed,dose,mode="full"):
                 offset+=diff.sum()
         if mode!="bias": w=w-.12*grad/64
         if mode!="weights": b=b-.12*offset/64
-        if step in STEPS: yield step,w,b
+        if step in STEPS or (mode in ("prefix","stop") and step==1): yield step,w,b
 
 
 def experiment(mode="full"):
