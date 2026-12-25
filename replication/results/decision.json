@@ -1,0 +1,12 @@
+{
+  "qualified": false,
+  "gates": {
+    "adequate_parents": true,
+    "both_classes_in_each_test_family": true,
+    "sensitivity": false,
+    "false_alarm_rate": true,
+    "added_over_best": false,
+    "brier_vs_nested_baseline": false,
+    "crossed_lower_bound": false
+  }
+}
