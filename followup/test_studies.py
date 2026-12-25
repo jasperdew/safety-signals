@@ -136,3 +136,57 @@ class Checks(unittest.TestCase):
         self.assertTrue((d.step == 1).all())
         np.testing.assert_array_equal(d.hard, u.loc[u.step == 1, "hard"])
         np.testing.assert_array_equal(d.outcome, u.loc[u.step == 80, "outcome"])
+
+    def test_blind_sampling(self):
+        from followup.review import estimate, select
+
+        rows = [{"id": str(i), "score": i // 2} for i in range(10)]
+        ids, ledger = select(rows, 6, 2, 41)
+        self.assertEqual(select(rows[::-1], 6, 2, 41), (ids, ledger))
+        self.assertEqual(len(set(ids)), 6)
+        self.assertTrue({"6", "7", "8", "9"} <= set(ids))
+        labels = [{"id": i, "case": int(int(i) >= 6)} for i in ids]
+        self.assertEqual(estimate(ledger, labels)["estimated_total"], 4)
+        with self.assertRaises(ValueError):
+            estimate(ledger, labels[:-1])
+        with self.assertRaises(ValueError):
+            select([dict(r, case=1) for r in rows], 6, 2, 41)
+        with self.assertRaises(ValueError):
+            select(rows, 6, 0, 41)
+
+    def test_unbiased_tail(self):
+        from itertools import combinations
+
+        from followup.review import estimate
+
+        counts = []
+        for pair in combinations(range(1, 6), 2):
+            rows = [
+                {
+                    "id": str(i),
+                    "ranked": int(i == 0),
+                    "selected": int(i == 0 or i in pair),
+                }
+                for i in range(6)
+            ]
+            labels = [{"id": str(i), "case": int(i < 3)} for i in (0, *pair)]
+            counts.append(estimate(rows, labels)["estimated_total"])
+        self.assertEqual(sum(counts) / len(counts), 3)
+
+    def test_exact_finite_population_interval(self):
+        from math import comb
+
+        from followup.review import tail_interval
+
+        for n in range(2, 17):
+            for m in range(1, n + 1):
+                bounds = [tail_interval(n, m, j) for j in range(m + 1)]
+                for total in range(n + 1):
+                    covered = sum(
+                        comb(total, j) * comb(n - total, m - j)
+                        for j, (lo, hi) in enumerate(bounds)
+                        if lo <= total <= hi
+                    )
+                    self.assertGreaterEqual(20 * covered, 19 * comb(n, m))
+        self.assertEqual(tail_interval(8, 8, 2), [2, 2])
+        self.assertGreater(tail_interval(80, 8, 0)[1], 0)

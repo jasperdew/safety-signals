@@ -104,7 +104,19 @@ def forecast():
     ]:
         g = [r for r in table(file + "_metrics") if r["group"] == group]
         rows = []
-        for label, r in zip(labels, g, strict=True):
+        methods = [
+            "hard",
+            "ordinary",
+            "binary",
+            "intercept",
+            "small",
+            "early",
+            "dose",
+            "history_behavior",
+            "augmented",
+        ]
+        for label, method in zip(labels, methods, strict=True):
+            r = only(g, method=method)
             rows.append(
                 [label, r["tp"], r["fp"]]
                 + [
