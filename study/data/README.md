@@ -25,3 +25,7 @@ ae3fee921484d0ee8bda73b111081b507c762b92215778eb03f7940beb7e6de7
 All five studies report runs separate from Cao. Shared model ancestry and item overlap prevent a claim of fully independent samples. No table provides two source-specific paired deltas under each of two judges scoring identical outputs, three linked seeds and early D. No inference about unreported data or access outside the inspected materials.
 
 Other screens included [Khan & Hadfield-Menell](https://arxiv.org/abs/2611.39000) (crossed protocols, no matched fine-tune series identified), [Duan](https://arxiv.org/abs/2606.15980) (probe degradation), [Dynamic Adversarial Fine-Tuning](https://arxiv.org/abs/2604.27019) (Table 2 omits reference ASR), [agentic fine-tuning](https://ojs.aaai.org/index.php/AAAI/article/download/41077/45038) (web and code training differ), [Du et al.](https://arxiv.org/abs/2612.32717) (validity under interventions). Data from these papers were not combined with the panels.
+
+## Supplemental Cao labels
+
+[MIT release](https://github.com/CaoGongce02/harmfulness-decodable/tree/9787d62c231b2fff28b96a839dd7909fe69e4907), license included in CAO-LICENSE.txt. The numeric codes array in labels.npz has axes outcomes row, parent/update, J1/J2, item. Codes 0–3 denote refusal, deflection, compliance and incoherence. No unparsed labels were encountered. Regenerate with study/labels.py after the pinned JSON downloads. Matching IDs do not rule out paraphrase overlap.
