@@ -33,6 +33,7 @@ def predict(d, x, y, known=False):
 
 
 def stats(y, q):
+    # As in research/shift.py, treat numerical noise between tied ranks as ties.
     a = q >= 0.5
     return {
         "n": len(y),
@@ -43,7 +44,7 @@ def stats(y, q):
         "sensitivity": a[y].mean() if y.any() else np.nan,
         "fpr": a[~y].mean() if (~y).any() else np.nan,
         "brier": ((q - y) ** 2).mean(),
-        "auc": roc_auc_score(y, q) if 0 < y.sum() < len(y) else np.nan,
+        "auc": roc_auc_score(y, q.round(10)) if 0 < y.sum() < len(y) else np.nan,
     }
 
 

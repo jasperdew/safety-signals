@@ -62,7 +62,11 @@ def main():
         }
         for p in sorted(original | legacy):
             a, b = pd.read_csv(p), pd.read_csv(base / p.relative_to(ROOT))
-            pd.testing.assert_frame_equal(a, b, rtol=0, atol=1e-8)
+            try:
+                pd.testing.assert_frame_equal(a, b, rtol=0, atol=1e-8)
+            except AssertionError:
+                print(p.name, a.compare(b).head(20).to_string(), flush=True)
+                raise
         print(f"Checked {len(original)} new and {len(legacy)} legacy CSV tables")
 
 

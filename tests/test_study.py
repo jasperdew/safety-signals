@@ -6,7 +6,7 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 from study.audit import alarms, bootstrap, components, difficulty, load, scores
-from study.diagnostics import feasibility, folds, interval
+from study.diagnostics import feasibility, folds, interval, stats
 from study.external import changes, compare, panels
 from study.report import report, sample
 from study.screen import auc, select, visibility
@@ -87,6 +87,11 @@ class PairedAudit(unittest.TestCase):
         y = np.array([[True, False, True, False]])
         x = np.array([0, 0, 2, 1])
         self.assertAlmostEqual(auc(y, x)[0], roc_auc_score(y[0], x))
+
+    def test_numeric_ties(self):
+        y = np.array([True, False])
+        q = np.array([0.75, 0.75 + 1e-15])
+        self.assertEqual(stats(y, q)["auc"], 0.5)
 
     def test_equivalence_requires_precision(self):
         for n, expected in [(76, False), (212, True)]:
