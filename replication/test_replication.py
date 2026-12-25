@@ -160,3 +160,13 @@ class Panel(unittest.TestCase):
         m.loc[1, "neg"] = 1
         p.loc[0, "sensitivity_lo"] = 0
         self.assertFalse(all(decision(m, p, meta).values()))
+
+    def test_stricter_timing(self):
+        from replication.analysis import groups
+
+        t, _ = predict(self.d, 1)
+        masks = dict(groups(t))
+        self.assertTrue(
+            (~masks["explore_no_flip"] | masks["explore_no_increase"]).all()
+        )
+        self.assertTrue((t.loc[masks["explore_no_flip"], "early"] == 0).all())

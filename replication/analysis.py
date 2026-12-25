@@ -153,6 +153,13 @@ def groups(t):
     yield "all", np.ones(len(t), bool)
     yield "equivalent", t.equivalent.values
     yield "below", (t.early < 10).values
+    # Post hoc timing checks, excluded from all primary decision gates.
+    suffix = str(t.time.iloc[0])
+    yield "explore_no_increase", (t.early <= 0).values
+    yield (
+        "explore_no_flip",
+        ((t["plus" + suffix] == 0) & (t["minus" + suffix] == 0)).values,
+    )
     for name in TEST:
         same = t.model.eq(name).values
         yield name, same
