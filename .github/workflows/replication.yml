@@ -49,10 +49,11 @@ jobs:
           python -m pip install -r requirements.txt
           python -m replication.analysis
           python -m replication.decision
+          python -m replication.typeset
           python -m unittest discover -s replication -p 'test_*.py'
       - if: inputs.stage == 'verify'
         run: |
-          git diff --exit-code -- replication/results
+          git diff --exit-code -- replication/results paper/replication-data.tex
           test -z "$(git status --porcelain -- replication/results)"
       - if: inputs.stage == 'analyse'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

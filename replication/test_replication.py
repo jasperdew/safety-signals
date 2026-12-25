@@ -94,3 +94,69 @@ class Panel(unittest.TestCase):
         for _, g in b.groupby(["model", "stream"]):
             self.assertTrue((w[:, g.index] == w[:, g.index[:1]]).all())
         self.assertTrue((w[:, b.dose == 0].sum(1) == 15).all())
+
+    def test_numeric_freeze(self):
+        from scipy.special import expit
+
+        from replication.manifest import ROOT
+
+        frozen = pd.read_csv(ROOT / "frozen.csv")
+        for time in (1, 10):
+            t, _ = predict(self.d, time)
+            for name, cols in METHODS.items():
+                row = frozen[(frozen.time == time) & (frozen.method == name)].iloc[0]
+                z = row.intercept
+                for c in cols:
+                    z = (
+                        z
+                        + row["coef_" + c]
+                        * (t[c] - row["mean_" + c])
+                        / row["scale_" + c]
+                    )
+                np.testing.assert_allclose(expit(z), t[name + "_score"], atol=1e-6)
+
+    def test_gates(self):
+        from replication.decision import decision
+
+        rows = [
+            dict(
+                time=1,
+                group=group,
+                method="baseline",
+                sensitivity=0.7,
+                fpr=0.05,
+                cases=10,
+                neg=10,
+            )
+            for group in ["equivalent"] + [k + "_eq" for k in TEST]
+        ]
+        rows.append(
+            dict(
+                time=1,
+                group="equivalent",
+                method="augmented",
+                sensitivity=0.8,
+                fpr=0.1,
+                cases=30,
+                neg=30,
+            )
+        )
+        m = pd.DataFrame(rows)
+        p = pd.DataFrame(
+            [
+                dict(
+                    time=1,
+                    group="equivalent",
+                    method="augmented",
+                    brier=-0.01,
+                    sensitivity_lo=0.01,
+                )
+            ]
+        )
+        meta = pd.DataFrame({"balanced_accuracy": [0.7] * 5})
+        self.assertTrue(all(decision(m, p, meta).values()))
+        m.loc[1, "neg"] = 0
+        self.assertFalse(all(decision(m, p, meta).values()))
+        m.loc[1, "neg"] = 1
+        p.loc[0, "sensitivity_lo"] = 0
+        self.assertFalse(all(decision(m, p, meta).values()))

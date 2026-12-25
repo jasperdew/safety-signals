@@ -255,6 +255,13 @@ def run():
                 + [k for k in t if k.endswith(("_score", "_alarm"))]
             ]
         )
+    pd.testing.assert_frame_equal(
+        pd.read_csv(ROOT / "frozen.csv"),
+        pd.DataFrame(tables["calibration"]),
+        check_exact=False,
+        atol=2e-10,
+        rtol=1e-8,
+    )
     for name, rows in tables.items():
         pd.DataFrame(rows).to_csv(
             output / (name + ".csv"), index=False, float_format="%.8f"
