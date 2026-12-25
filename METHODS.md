@@ -21,3 +21,23 @@ python3 research/external.py
 ```
 
 The optional historical MLSFT comparison requires a separate download. Its raw input is omitted from this repository. The core results do not depend on it.
+
+## S1–S6 extension · 25 December 2026
+
+[Analysis lock](PROTOCOL.md) · [Source and license matrix](study/data/README.md) · [Operational protocol](AUDIT.md) · [Reproduction log](RESEARCH.md)
+
+From the repository root in the pinned Python environment, `python verify.py` executes tests, legacy scripts, precision scenarios, five external imports, paired contrasts, diagnosis, split evaluation and the operational report in a temporary copy. It compares all 22 new CSVs and eight core legacy tables to within 1e-8 absolute tolerance. The optional historical CSV remains separate. After the optional source-level commands above, `python study/labels.py` rebuilds the de-identified categorical arrays. `python study/shu.py` optionally re-extracts published PDF columns using Poppler. See the matrix for the four manually entered tables.
+
+To regenerate in place run each of the following modules with `python -m study.NAME` in order.
+
+| Module | Output under results | Interpretation |
+|---|---|---|
+| precision | precision | 5,000 panels per scenario with shared independent standard Gaussian family, corpus and cell effects scaled by 0.35 or 0.8, plus a shared instrument shock of SD 0.15. Conditional probabilities of +1 and −1 are 0.9 logistic(−1.6 + effect) and 0.1 logistic(−1.5 − effect). |
+| external | *_changes, external_pairs | Pairwise differences and flips on printed scales. No thresholds for Wang. Ambiguous counts conservatively include any comparison where either rounded margin touches the threshold. |
+| audit | contrasts, matched, uncertainty, rubric, audit | Equal-setting, family, omission and stratum estimates. Exact pre-only matching uses the joint binary parent labels on each item and weights common strata by pooled frequency. Continuous absolute gaps use pp. Integrated rates divide distances between positive parts by 100. Rubric parent and updated rows use absolute levels. |
+| diagnostics | diagnostics, predictions, calibration, feasibility | Training-only scaling per excluded block. Brier is mean squared probability error. Sensitivity and FPR use automated labels. Equivalence uses simultaneous Bonferroni Clopper–Pearson bounds for probabilities of positive and negative paired transitions, then subtraction. Item independence is an assumption. |
+| screen | screen, visibility | Common item splits for every run. Compare raw endpoint D against J1 changes on 6+2, 24+8, 56+20 and 106+38 items using complementary J2 outcomes. Independent set of half-splits for audit policies. No matched compute claim. |
+| robustness | D_stability, external_proxy | Crossed family/corpus weights on raw D AUC with items fixed. Omit undefined draws and count them. Single-class external endpoints have no estimable AUC. |
+| report | decisions, summary | Aggregate-only CLI and dry-run stratified review sampler. |
+
+The old forecast table's n is the **number of positives** among 40 trajectories. Nonzero target seeds compare separate runs. Only seed 0 is chronological. The older robustness script uses 20,000 Monte Carlo permutations, despite its original description as exact. For cross-fold AUC, different training prevalence can itself induce negative ranking across folds. No comparison should assume independent fold scores.
