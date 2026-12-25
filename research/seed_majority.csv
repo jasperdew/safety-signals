@@ -1,0 +1,5 @@
+threshold_pp,settings,runs,source_j1,source_j2,judge_adv,judge_harm,majority_flip_j1,majority_flip_j2,both_harm_only,majority_adv_j1,majority_harm_j1,majority_adv_j2,majority_harm_j2,seed_adv_j1,seed_harm_j1,seed_adv_j2,seed_harm_j2
+5,40,120,8,9,4,1,2,4,2,23,25,21,25,8,0,8,2
+10,40,120,25,24,2,1,10,9,8,15,25,15,24,18,4,18,4
+15,40,120,37,39,2,0,13,14,13,11,24,10,24,12,4,10,4
+20,40,120,43,43,2,4,15,16,15,8,23,8,22,10,6,10,8

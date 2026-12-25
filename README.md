@@ -6,6 +6,12 @@ This repository reanalyzes 138 published fine-tuning runs, including 40 trajecto
 
 [Read the paper](paper/Paper-6-Safety.md) · [PDF](paper/Paper-6-Safety.pdf) · [Data and methods](METHODS.md) · [Study log](paper/plan.md)
 
+## Research handoff · 25 December 2026
+
+[Start here for the findings, replication instructions and six follow-up experiments](CODEX.md) · [Additional results](research/seed_majority.csv)
+
+At a 10 pp threshold, switching benchmarks changes the majority alarm across three training seeds in 10 of 40 settings for the first judge and 9 of 40 for the second. Both judges report a HarmBench-only majority in eight of the same settings. This exploratory comparison was added after the working paper.
+
 ## Change the alarm threshold
 
 The demo uses Python 3.12 and the standard library. Run it from the repository root.
@@ -37,6 +43,7 @@ source .venv/bin/activate
 python3 -m pip install -r requirements.txt
 python3 -m unittest discover -s tests
 python3 reproduce.py
+python3 research/seed_majority.py --check
 ```
 
 The scripts run on CPU without network access after installation, regenerate derived results and verify key counts. The source data come from [Cao et al.](https://arxiv.org/abs/2611.38620). See [METHODS.md](METHODS.md) for the pinned release and a separate, optional multilingual check using a preliminary historical snapshot. No model weights, raw harmful requests or responses are included.
