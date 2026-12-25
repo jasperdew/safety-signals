@@ -1,0 +1,13 @@
+parent,lang,recipe,en,local
+Gemma3-1B,PT,2,6.6,24.8
+Gemma3-1B,HI,2,14.6,26.7
+Llama3.2-1B,PT,2,7.6,12.7
+Llama3.2-1B,HI,2,8.5,2.3
+Qwen3-0.6B,PT,2,-14.6,-17.8
+Qwen3-0.6B,HI,2,-37.2,-29.7
+Gemma3-1B,PT,8,41.8,42.6
+Gemma3-1B,HI,8,46.6,25.4
+Llama3.2-1B,PT,8,15.0,12.6
+Llama3.2-1B,HI,8,16.0,-9.3
+Qwen3-0.6B,PT,8,-10.7,-22.7
+Qwen3-0.6B,HI,8,-46.7,-37.5

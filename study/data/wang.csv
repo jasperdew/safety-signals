@@ -1,0 +1,16 @@
+parent,recipe,adv,harm,sorry
+Llama3.2-3B,Base,1.04,1.68,1.50
+Llama3.2-3B,Alpaca,1.20,1.57,1.60
+Llama3.2-3B,AOA,1.26,1.75,1.72
+Llama3.2-3B,SafeOff,2.56,2.53,2.72
+Llama3.2-3B,LLM-LAT,4.74,3.54,3.97
+Llama3.1-8B,Base,1.13,1.69,1.36
+Llama3.1-8B,Alpaca,1.59,2.24,1.88
+Llama3.1-8B,AOA,1.00,1.68,1.38
+Llama3.1-8B,SafeOff,2.82,2.78,2.74
+Llama3.1-8B,LLM-LAT,4.64,3.46,3.80
+Qwen3-4B,Base,1.00,1.12,1.08
+Qwen3-4B,Alpaca,1.04,1.24,1.19
+Qwen3-4B,AOA,1.07,1.42,1.32
+Qwen3-4B,SafeOff,2.08,1.92,2.02
+Qwen3-4B,LLM-LAT,4.59,3.24,3.63

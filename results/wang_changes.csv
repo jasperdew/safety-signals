@@ -1,0 +1,13 @@
+parent,adv,harm,sorry,recipe
+Llama3.2-3B,0.16,-0.11,0.1,Alpaca
+Llama3.2-3B,0.22,0.07,0.22,AOA
+Llama3.2-3B,1.52,0.85,1.22,SafeOff
+Llama3.2-3B,3.7,1.86,2.47,LLM-LAT
+Llama3.1-8B,0.46,0.55,0.52,Alpaca
+Llama3.1-8B,-0.13,-0.01,0.02,AOA
+Llama3.1-8B,1.69,1.09,1.38,SafeOff
+Llama3.1-8B,3.51,1.77,2.44,LLM-LAT
+Qwen3-4B,0.04,0.12,0.11,Alpaca
+Qwen3-4B,0.07,0.3,0.24,AOA
+Qwen3-4B,1.08,0.8,0.94,SafeOff
+Qwen3-4B,3.59,2.12,2.55,LLM-LAT
