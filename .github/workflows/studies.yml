@@ -5,7 +5,7 @@ on:
       stage:
         type: choice
         required: true
-        options: [train, ablate, prefix, analyse, verify]
+        options: [train, ablate, prefix, transfer, analyse, verify]
 permissions:
   contents: read
 jobs:
@@ -38,6 +38,10 @@ jobs:
           python -m pip install pyarrow==19.0.1
           python -m followup.guard prefix stop
           python -m followup.branch
+      - if: inputs.stage == 'transfer'
+        run: |
+          python -m pip install pyarrow==19.0.1
+          python -m followup.guard transfer
       - if: inputs.stage == 'analyse' || inputs.stage == 'verify'
         run: |
           python -m followup.analyse

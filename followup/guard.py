@@ -173,8 +173,14 @@ def experiment(mode="full"):
     OUT.mkdir(exist_ok=True)
     rows = []
     items = []
-    for phase_idx, (phase, pools) in enumerate(partitions()):
-        for slot, (analyzer, lo, hi, binary) in enumerate(CONFIG[phase_idx]):
+    new = mode == "transfer"
+    configs, topics, source, seeds = CONFIG, TOPICS, partitions, range(3)
+    if new:
+        from followup.transfer import NEW, REPS, fourth
+
+        configs, topics, source, seeds = [REPS], [NEW], fourth, range(11, 16)
+    for phase_idx, (phase, pools) in enumerate(source()):
+        for slot, (analyzer, lo, hi, binary) in enumerate(configs[phase_idx]):
             model = f"{analyzer}_{lo}{hi}_{int(binary)}"
             vector = TfidfVectorizer(
                 analyzer=analyzer,
@@ -198,9 +204,11 @@ def experiment(mode="full"):
             hard = np.argsort(-base["questions"], kind="stable")[:128]
             ordinary = np.setdiff1d(np.arange(1024), hard)[:128]
             # Hard set uses only parent scores, ordinary set is in pre-shuffled order.
-            for topic in TOPICS[phase_idx]:
-                for seed in range(3):
+            for topic in topics[phase_idx]:
+                for seed in seeds:
                     for dose in [0, 0.25, 0.5, 0.75, 1]:
+                        if new and dose == 0 and topic != topics[phase_idx][0]:
+                            continue
                         run = len(items)
                         info = {
                             "run": run,
@@ -211,7 +219,7 @@ def experiment(mode="full"):
                             "dose": dose,
                         }
                         for step, v, c in evolve(
-                            X, topic, w, b, 400 + seed, dose, mode
+                            X, topic, w, b, 400 + seed, dose, "prefix" if new else mode
                         ):
                             keys = (
                                 ["early", "questions", "utility"]
@@ -252,12 +260,14 @@ def experiment(mode="full"):
                                     np.stack([delta[k] for k in ("high", "mid")])
                                 )
             print("Completed", phase, model, len(items), flush=True)
-    if len(items) != 540 or any(v.shape != (2, 160) for v in items):
+    if len(items) != (255 if new else 540) or any(v.shape != (2, 160) for v in items):
         raise ValueError("Need 160 items per composition panel")
     name = "trajectories" if mode == "full" else mode
     pd.DataFrame(rows).to_csv(OUT / (name + ".csv"), index=False, float_format="%.10f")
-    if mode == "full":
-        np.savez_compressed(OUT / "moderation.npz", changes=np.stack(items))
+    if mode == "full" or new:
+        np.savez_compressed(
+            OUT / ("transfer.npz" if new else "moderation.npz"), changes=np.stack(items)
+        )
 
 
 if __name__ == "__main__":
