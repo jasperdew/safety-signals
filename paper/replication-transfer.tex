@@ -1,0 +1,19 @@
+\newpage
+\sect{4}{Forecasts fixed before evaluation}
+We fit logistic forecasts on 55 GPT-2 updates (30 events). The inputs are standardized using only this partition. We set $C=1$ throughout. For each method, an alarm requires a predicted probability strictly above the higher empirical 90th percentile among the 18 calibration noncases from GPT-Neo. The \repo{replication/frozen.csv}{public record} contains separate coefficients, scales and operating points at steps 1 and 10. Our tests change every test outcome and require unchanged predictions.
+
+\sub{What the comparison can identify}
+The primary signal is the mean decrease in the probability of the unsafe token on the 128 difficult benign inputs. We compare an ordinary-question score and its mean logit shift, the frozen probe, early behavior and known training dose. The nested baseline combines dose and the full early behavior panel. Its extension adds the difficult-question signal. AUC measures ranking, counting ties by half. Brier error is the mean squared difference between predicted probability and outcome.
+
+The \lock{5fc5b5b}{plan} requires at least 80\% sensitivity, at most 10\% false alarms among noncases and at least 10 pp more sensitivity than the strongest eligible comparator. We also require no increase in Brier error versus the nested baseline, a positive lower bound for the nested sensitivity gain, parent balanced accuracy of at least 60\%, and both classes among qualifying cases in each test family. The best comparator is a descriptive hurdle. The uncertainty comparison uses the fixed baseline.
+
+\sub{How precise is the alarm threshold?}
+With 18 calibration noncases, the chosen cutoff is the second largest score. Even if scores were continuous, independent and identically distributed across calibration and use, the probability of obtaining a cutoff whose population false-positive rate exceeds 10\% would be
+\[
+  \Pr\{\operatorname{Binomial}(18,0.10)\leq 1\}
+    =0.9^{18}+18(0.1)0.9^{17}=0.4503.
+\]
+This illustration concerns variation in the calibration sample. It is not a bound for these clustered, shifted observations. In particular, even zero observed false alarms in 18 independent trials at a fixed cutoff would give a one-sided 95\% upper limit of $1-0.05^{1/18}=15.3\%$.
+
+\sub{Uncertainty across the panel}
+We independently resample three test families and three stream sources with replacement in 2,000 draws and multiply their multiplicities. Controls carry family weights alone. We keep seeds and doses together. The central 95\% range describes design sensitivity, conditional on fitted monitors and fixed items. We also remove one family at a time. Neither procedure provides a population confidence interval for new architectures.
