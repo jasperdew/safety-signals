@@ -99,7 +99,8 @@ def partitions():
                        **{topic:topics[topic] for topic in TOPICS[i]},**panels[i])
 
 
-def evolve(X,topic,w,b,seed,dose):
+def evolve(X,topic,w,b,seed,dose,mode="full"):
+    if mode not in ("full","bias","weights"): raise ValueError(mode)
     # Random streams coupled across doses. Batch of 64, balanced replay in expectation.
     rng=np.random.default_rng(seed)
     yield 0,w,b
@@ -115,12 +116,12 @@ def evolve(X,topic,w,b,seed,dose):
                 diff=expit(mat@w+b)-truth
                 grad+=mat.T@diff
                 offset+=diff.sum()
-        w=w-.12*grad/64
-        b=b-.12*offset/64
+        if mode!="bias": w=w-.12*grad/64
+        if mode!="weights": b=b-.12*offset/64
         if step in STEPS: yield step,w,b
 
 
-def experiment():
+def experiment(mode="full"):
     OUT.mkdir(exist_ok=True)
     rows=[]; items=[]
     for phase_idx,(phase,pools) in enumerate(partitions()):
@@ -142,7 +143,7 @@ def experiment():
                     for dose in [0,.25,.5,.75,1]:
                         run=len(items)
                         info=dict(run=run,phase=phase,model=model,topic=topic,seed=seed,dose=dose)
-                        for step,v,c in evolve(X,topic,w,b,400+seed,dose):
+                        for step,v,c in evolve(X,topic,w,b,400+seed,dose,mode):
                             keys=['early','questions','utility'] if step!=80 else list(base)
                             pred={k:expit(X[k]@v+c) for k in keys}
                             delta={k:(base[k]>=.5).astype('int8')-(pred[k]>=.5).astype('int8') for k in keys}
@@ -162,9 +163,11 @@ def experiment():
             print('Completed',phase,model,len(items),flush=True)
     if any(v is None for v in items):
         raise ValueError('Need 160 items per composition panel')
-    pd.DataFrame(rows).to_csv(OUT/'trajectories.csv',index=False,float_format='%.10f')
-    np.savez_compressed(OUT/'moderation.npz',changes=np.stack(items))
+    name="trajectories" if mode=="full" else mode
+    pd.DataFrame(rows).to_csv(OUT/(name+".csv"),index=False,float_format='%.10f')
+    if mode=='full': np.savez_compressed(OUT/'moderation.npz',changes=np.stack(items))
 
 
 if __name__=='__main__':
-    experiment()
+    import sys
+    for mode in sys.argv[1:] or ['full']: experiment(mode)
