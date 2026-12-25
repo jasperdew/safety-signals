@@ -1,0 +1,32 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,booktabs,xcolor,tikz,hyperref}
+\definecolor{teal}{HTML}{006B6A}
+\definecolor{ink}{HTML}{172E42}
+\definecolor{rust}{HTML}{AE4929}
+\hypersetup{colorlinks=true,urlcolor=teal,citecolor=teal,linkcolor=teal,
+pdftitle={\papertitle}}
+\linespread{1.04}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.18}
+\pagestyle{myheadings}
+\markright{\sffamily\small\color{teal}SAFETY SIGNALS \quad / \quad RESEARCH DRAFT \hfill 25 DECEMBER 2026\quad}
+\newcommand{\sect}[2]{\par{\color{teal}\sffamily\bfseries #1}\hspace{9pt}{\Large\bfseries\color{ink}#2}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\sffamily\bfseries\color{teal}#1}\par\nopagebreak}
+\newcommand{\capn}[2]{\par{\small\textbf{\color{teal}#1.} #2\par}}
+\newcommand{\ax}[2]{\href{https://arxiv.org/abs/#1}{#2}}
+\newcommand{\repo}[2]{\href{https://github.com/jasperdew/safety-signals/blob/main/#1}{#2}}
+
+\newcommand{\project}[1]{%
+{\large\sffamily\color{teal}#1\par}
+\medskip
+{\small Safety Signals research project $\cdot$ AI-assisted working paper $\cdot$ 25 December 2026\\
+\href{https://github.com/jasperdew/safety-signals/tree/main/followup}{Open analysis, study history and numeric data}
+\quad / \quad Draft for independent review\par}
+\medskip\hrule}
+\newcommand{\ccdata}{\href{https://huggingface.co/datasets/google/civil_comments/tree/f2970eb3a55777454c94069077cc8d9b5866312d}{Civil Comments}}
+\newcommand{\pulse}{\href{https://github.com/PxA-Labs/safetypulse/tree/46c876a3b72340039e5a1fb51da296c41b8e0be2}{SafetyPulse}}
+\newcommand{\lock}[2]{\href{https://github.com/jasperdew/safety-signals/commit/#1}{#2}}
+\newcommand{\dataref}[2]{\href{https://github.com/jasperdew/safety-signals/blob/main/followup/outputs/#1.csv}{#2}}

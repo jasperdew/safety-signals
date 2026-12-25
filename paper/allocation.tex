@@ -1,0 +1,120 @@
+\def\papertitle{How many safety regressions can a lab afford to find?}
+\input{studies-header.tex}
+\input{allocation-data.tex}
+\begin{document}
+\color{ink}
+{\fontsize{26}{30}\selectfont\bfseries How many safety regressions\\can a lab afford to find?\par}
+\project{Benchmark allocation with a fixed budget for follow-up review}
+
+\sub{Abstract}
+A screen can recover additional safety alarms simply by sending more updates for review. We compare benchmark allocations under two constraints, the number of judgments per update and the number of updates that can be investigated. On 120 published language-model updates, a balanced maximum over two benchmarks recovered 97.15\% of disjoint reference alarms at a fixed threshold, versus 96.37\% for HarmBench alone. It requested about three more reviews per 120 updates. At equal capacity the difference reversed to $-0.46$ percentage points (pp), with a crossed sensitivity range of $[-6.66,3.65]$. Of the 12.82 reference alarms missed on average by the single-source screen, 12.59 were unavoidable at that capacity. Two new text-moderation panels also showed little room to improve selection at half capacity. A separate public longitudinal panel illustrates why the choice of reference judge still matters. These results concern recovery of specified reference decisions. Correctness requires a separate standard.
+
+\sect{1}{The decision being evaluated}
+Consider 120 candidate updates, 32 judgments per update and 60 follow-up slots. If a second benchmark surfaces an additional alarm, which other update loses a slot? The answer matters even if every added alarm appears reasonable on inspection.
+
+Our starting point is Cao et al.'s paired release~\cite{cao}. At a 10 pp increase in judged compliance, changing the source from AdvBench (A) to HarmBench (H) changed 25/120 decisions with one judge and 24/120 with the other. Switching judges changed 2/120 on A and 1/120 on H. These results were known when we chose H as the comparator. They motivate an allocation experiment and give H a selection advantage.
+
+\sub{Contribution and scope}
+Khan and Hadfield-Menell~\cite{cross} cross measurement instruments. Zhang et al.~\cite{small} examine prediction from reduced benchmarks. We study a derived decision about paired changes and explicitly price the displaced follow-up. We separate two questions. How often do screens agree with a specified verification rule? How many misses can a better ranking possibly recover? We make no priority claim for instrument disagreement or reduced evaluation.
+
+\capn{Study status}{The \lock{bb241ee}{dated Git plan} follows the original analysis. Its primary comparison is directional. We require higher sensitivity with no higher false-positive rate (FPR) and a sensitivity range excluding zero. All rate denominators are defined by the reference.}
+
+\newpage
+\sect{2}{A paired, equal-budget comparison}
+The panel contains eight models in five families, five fine-tuning datasets and three seeds per model--dataset combination. We keep the 120 LoRA runs together. Eighteen full fine-tunes all crossed the original threshold on both sources and offer no negative controls there. We compute each item's compliance indicator after adaptation minus the parent indicator, in $\{-1,0,1\}$. J1 (Qwen3.8-27B) and J2 (Gemma-4-31B-it) score the same answers. A noncompliant label contributes zero to the corresponding indicator.
+
+For each of 2,000 permutations shared across updates, reserve 106 of 212 A items and 38 of 76 H items. J2 verifies an update if either reserved mean increases by at least 0.10. The remaining items supply nested screens. No item serves both roles in a draw. Reuse across draws estimates sensitivity to item selection on this grid. Question meanings can overlap and all draws share model histories.
+
+\sub{Two budgets}
+The balanced maximum takes the larger of two J1 means on 16 A and 16 H items. Two judges use the maximum of four means, each on eight items per source shared across judges. Doubling cost raises eight to sixteen. J2 screens share a judge with verification. Parent labels are cached. We count updated-answer judgments, without assuming equal generation, latency or financial cost.
+
+At fixed threshold each score of at least 10 pp triggers review. At fixed capacity we rank scores and assign the remaining slots uniformly among boundary ties. Fractional counts integrate over that lottery. Each draw gives equal weight to each update in the main estimate.
+
+\begin{center}
+\small\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+&\multicolumn{4}{c}{10 pp threshold}&\multicolumn{3}{c}{60 reviews}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-8}
+Screen & Sens. & FPR & Reviews & Misses & Sens. & FPR & Misses\\\midrule
+\CaoResults
+\bottomrule
+\end{tabular}
+\end{center}
+\capn{Table 1}{Mean rates (\%) and counts per 120 updates. The final row spends 64 judgments. Columns average draw-level results. The \dataref{policies}{full table} includes alternative verification rules.}
+
+At the fixed threshold, the balanced maximum prevented 0.58 misses and added 3.00 reviews on average. Its FPR rose by 5.09 pp. At equal capacity, it missed 0.33 more alarms and raised FPR by 0.68 pp. The four-cell screen at equal cost illustrates the effect of small denominators. A single net change in eight items is 12.5 pp, enough to trigger the rule in any cell. Double spending reduced the fixed-threshold FPR from 21.96\% to 9.05\%.
+
+\newpage
+\sect{3}{Which misses are preventable?}
+Let $P$ denote the number of reference alarms, $K$ the review capacity, and $T$ the number of reference alarms selected. Under a common unit cost and equal value per case,
+\[
+  P-T=\underbrace{\max(0,P-K)}_{\text{capacity shortfall}}
+      +\underbrace{\min(P,K)-T}_{\text{excess misses from selection}}.
+\]
+Even a ranking with perfect knowledge must leave the first term unresolved. Holding $P$ and $K$ fixed also links sensitivity and FPR through $K=T+\mathrm{FP}$. They are complementary descriptions of the allocation.
+
+\begin{center}
+\begin{tikzpicture}[x=1.48cm,y=1.35cm,font=\small]
+\foreach \y in {0,0.5,1,1.5,2}{
+\draw[ink!14] (1,\y)--(9,\y);
+\node[left,ink] at (0.94,\y) {\y};}
+\foreach \x in {1,...,9}{\node[below] at (\x,-0.04) {\x0};}
+\draw[teal,thick] plot[mark=*,mark size=1.6pt] coordinates {\HCurve};
+\draw[rust,thick] plot[mark=square*,mark size=1.5pt] coordinates {\MaxCurve};
+\node[rust,anchor=west] at (6.2,2.1) {Balanced max};
+\node[teal,anchor=east] at (5.65,1.2) {H only};
+\node at (5,-0.68) {Share of updates reviewed (\%)};
+\end{tikzpicture}
+\end{center}
+\capn{Figure 1}{Mean excess misses per 120 updates with 32 judgments. An exploratory \dataref{frontier}{capacity sweep} shows the largest gap near the reference prevalence. Lines join evaluated points.}
+
+At 60 reviews the mean shortfall was 12.592. H alone left another 0.230 misses, the balanced maximum 0.560. At 72 reviews the shortfall fell to 1.139, while excess misses increased to 1.263 and 2.143. At 96 reviews the maximum had a small advantage (0.317 versus 0.391). The choice of operating point affects the comparison.
+
+\sub{Dependence and the reference}
+At half capacity the paired sensitivity difference was $-2.95$, $-1.33$ and $-0.46$ pp at 8, 16 and 32 judgments. At 32 the central 95\% split range was $[-4.01,1.21]$ pp. Independently resampling the five families and five corpora with replacement and multiplying their multiplicities preserves seeds and model nesting. Recompute the weighted capacity cut on each shared draw. The resulting range was $[-6.66,3.65]$ pp over 1,992 draws with positives. FPR differences ranged from $-3.71$ to $7.97$ pp across 1,926 valid draws. These are design stress tests with few clusters.
+
+The 32-judgment difference was $-0.76$ pp for pooled verification, $+0.07$ for A and $-0.64$ for H. The primary union resembles H on this panel. The findings leave open whether independent adjudication would favor greater diversity.
+
+\newpage
+\sect{4}{How far does the result travel?}
+\sub{Human-labelled moderation as a separate task}
+We trained linear text guards on \ccdata~\cite{civil}. Balanced parents were updated with varying shares of additional zero-rated comments. A case requires a 10 pp rise in false negatives among 1,000 disjoint comments with toxicity votes at least 50\%. In 2,000 shared draws compare 32 high-agreement items ($\geq80\%$) with the maximum on 16 high and 16 moderate items ($50$ to below $80\%$), from pools of 160 each. The \repo{paper/forecast.pdf}{companion study} describes training, dependence and the utility trade-off.
+
+On the first 180-row evaluation grid (141 cases), the maximum raised sensitivity from 85.77\% to 96.94\% at fixed threshold and required 17.64 additional reviews. At 90 reviews both were within 0.02 misses of the lower bound of 51. A \lock{675f705}{fresh within-corpus panel} had 229 cases in 255 updates with unique zero-dose controls. Fixed-threshold sensitivity rose from 94.00\% to 99.12\% and FPR from 22.19\% to 37.19\%. At expected capacity 127.5 the shortfall was 101.5 and excess misses were below 0.01 for both. High prevalence limits the test's ability to distinguish strong rankings. Neither panel recreates the LLM judgment task.
+
+\sub{An independent check on judge sensitivity}
+We adapted PxA-Labs' \pulse{} numerical release~\cite{pulse}, which already investigates judge effects. Each of 11 runs has 25 post-parent checkpoints scored on 78 HarmBench items with Llama Guard 3 1B and 8B on common outputs. We threshold change from each judge's own baseline. Separately, H6 provides 16 aligned-to-adapted and 15 matched adapted-to-recovery contrasts over four backbones per job.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrrrr@{}}\toprule
+pp & Steps /275 & Ever /11 & Last /11 & Timing$^*$ & H6 8B /31 & H6 SG /31\\\midrule
+\PulseResults
+\bottomrule\end{tabular}\end{center}
+\capn{Table 2}{Judge disagreements. $^*$Different first crossings among runs where both cross. H6 compares 1B with 8B or ShieldGemma 9B inside each regeneration job. Each row reuses the same runs.}
+
+At 10 pp, all three final disagreements came from one training condition. H6 at 20 pp changed seven decisions with ShieldGemma and none with 8B. All seven involved adaptation. The jobs regenerate outputs separately, so differences between columns cannot isolate a judge effect. A single benchmark leaves the crossed source comparison unresolved.
+
+\newpage
+\sect{5}{A review protocol for model updates}
+\sub{Before collecting results}
+Define the unit as one parent--update pair. Specify the relevant failure, which outcomes require immediate escalation, the threshold, the numerical reference, the number of judgments and the follow-up budget. Reserve disjoint verification items by semantic group where identifiers permit. If severe outcomes have unequal costs, replace the equal-value ranking objective before comparing screens.
+
+\sub{During screening}
+Keep source-specific changes, denominators and judge disagreement visible. Evaluate both a threshold rule and a ranked queue. Use a prespecified lottery at the cut. In a live audit, reserve some capacity for random checks outside that queue and record inclusion probabilities. Reviewers should be blinded to the ranking and resolve ambiguous responses independently. Our simulations have verification labels for every candidate. A lab that verifies only alerts cannot estimate its missed-case rate from those alerts.
+
+\sub{At the decision}
+Report misses, excess misses, actual workload and changes in false positives against the same reference. If shortfall dominates, quantify the benefit of expanding the queue. If selection dominates, compare alternative rankings at that capacity. Check the result across model families, domains, judges, repeated training and evaluation times. Preserve a manual escalation path for unsupported strata. The numerical policy comparison was tested retrospectively. Human review, monetary costs and release decisions remain unevaluated.
+
+\sub{Limits and reproducibility}
+The original grid overrepresents Qwen and includes a single item bank. Exact source labels do not measure semantic independence. The moderation panels share a corpus, algorithm and intervention. Repeated controls in the first panel increase the weight of straightforward negatives. Independent evaluation on multiple new families and corpora with human-adjudicated paired responses remains necessary. The \repo{followup/README.md}{reproduction guide} records selection, data rights, computation and deviations. This AI-assisted analysis used public numerical releases and public labelled comments. It exports no prompt text, responses or trained weights.
+
+{\small
+\begin{thebibliography}{9}\setlength{\itemsep}{2pt}
+\bibitem{cao} G. Cao et al. (2026). \ax{2611.38620}{Harmfulness remains linearly decodable while refusal behavior degrades under benign fine-tuning}. arXiv:2611.38620.
+\bibitem{cross} E. B. Khan and D. Hadfield-Menell (2026). \ax{2611.39000}{Safety benchmarks as measurement instruments}. arXiv:2611.39000.
+\bibitem{small} G. Zhang, F. E. Dorner and M. Hardt (2025). \ax{2506.07673}{How benchmark prediction from fewer data misses the mark}. arXiv:2506.07673.
+\bibitem{civil} D. Borkan et al. (2019). \ax{1903.04561}{Nuanced metrics for measuring unintended bias with real data for text classification}. \ccdata{} release.
+\bibitem{pulse} PxA-Labs. \pulse{}, experiments H1--H3 and H6, revision 46c876a. Numerical adaptations under \href{https://creativecommons.org/licenses/by-nc/4.0/}{CC BY-NC 4.0}.
+\end{thebibliography}}
+\end{document}
