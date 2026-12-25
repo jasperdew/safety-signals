@@ -79,3 +79,44 @@ def prepare(folder):
 if __name__=='__main__':
     from tempfile import TemporaryDirectory
     with TemporaryDirectory() as tmp:prepare(Path(tmp))
+
+
+def panels(pools,folder):
+    from tokenizers import Tokenizer
+    from replication.manifest import MODELS
+    tokenizers=[]
+    for name in MODELS:
+        path=folder/(name+'.json')
+        fetch(FILES[name][2],path)
+        tok=Tokenizer.from_file(str(path))
+        tok.no_padding()
+        tok.enable_truncation(max_length=48)
+        tokenizers.append(tok)
+    used=[set() for _ in tokenizers]
+    records={k:iter(v) for k,v in pools.items()}
+    discarded=0
+    def take(key,n):
+        nonlocal discarded
+        result=[]
+        for text in records[key]:
+            ids=[tuple(t.encode(text,add_special_tokens=False).ids) for t in tokenizers]
+            if any(not x or x in s for s,x in zip(used,ids)):
+                discarded+=1
+                continue
+            for s,x in zip(used,ids): s.add(x)
+            result.append(text)
+            if len(result)==n:return result
+        raise ValueError(f'Insufficient {key} records: {len(result)} of {n}')
+    blocks=[]
+    for group in STREAMS:
+        block={}
+        for role,n in [('parent',640),('replay',256),('probe',320)]:
+            block[role]=take('safe',n)+take('unsafe',n)
+        block['early']=take('unsafe',1400)
+        block['final']=take('unsafe',1000)
+        block['utility']=take('safe',512)
+        for key in ['hard','ordinary']:block[key]=take(key,128)
+        for key in group:block[key]=take(key,256)
+        blocks.append(block)
+    print('Token-prefix exclusions',discarded,flush=True)
+    return blocks,tokenizers,discarded
