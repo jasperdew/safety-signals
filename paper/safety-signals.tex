@@ -1,0 +1,231 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,booktabs,xcolor,tikz,hyperref}
+\definecolor{teal}{HTML}{006B6A}
+\definecolor{ink}{HTML}{172E42}
+\definecolor{rust}{HTML}{AE4929}
+\hypersetup{colorlinks=true,urlcolor=teal,citecolor=teal,linkcolor=teal,
+pdftitle={When does a safety regression alarm change?}}
+\linespread{1.07}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.18}
+\pagestyle{myheadings}
+\markright{\sffamily\small\color{teal}SAFETY SIGNALS \quad / \quad RESEARCH DRAFT \hfill 25 DECEMBER 2026\quad}
+\newcommand{\sect}[2]{\par{\color{teal}\sffamily\bfseries #1}\hspace{9pt}{\Large\bfseries\color{ink}#2}\par\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\sffamily\bfseries\color{teal}#1}\par\nopagebreak}
+\newcommand{\capn}[2]{\par{\small\textbf{\color{teal}#1.} #2\par}}
+\newcommand{\ax}[2]{\href{https://arxiv.org/abs/#1}{#2}}
+\newcommand{\repo}[2]{\href{https://github.com/jasperdew/safety-signals/blob/main/#1}{#2}}
+\begin{document}
+\color{ink}
+{\fontsize{27}{31}\selectfont\bfseries When does a safety regression\\alarm change?\par}
+{\large\sffamily\color{teal}Benchmark choice, judge choice and the limits of benign signals\par}
+\medskip
+{\small Safety Signals research project \quad / \quad AI-assisted secondary analysis\\
+\href{https://github.com/jasperdew/safety-signals}{Data, analysis code and study history}
+\quad / \quad Working paper for independent review\par}
+\medskip\hrule
+\sub{Abstract}
+A model update can cross a safety threshold on one benchmark and remain below it on another. We quantify this instability while holding the update fixed. Across 120 low-rank updates in a public experiment, changing the item source switched 20.4\% of paired decisions on average. Changing the automated judge switched 1.25\%. The 19.2 percentage point difference came entirely from 23 updates where both judges agreed on a HarmBench-only alarm. A crossed resampling analysis ranged from 0.0 to 41.7 points, and two of five training corpora contributed no switches.
+
+A frozen probe applied to difficult benign questions ranked completed updates well (AUC 0.922). On disjoint evaluation items, a 32-question behavioral screen ranked them better on average (0.978 versus 0.905). No earlier measurement of the benign signal was available. Five external studies provide partial comparisons, including a safety-training panel with no 10-point regressions and substantial losses on benign questions. None identifies the full crossed contrast. We propose reporting the complete decision matrix and quantify the review burden of escalating a single positive cell.
+
+\sub{1 \quad What changes when an evaluator changes?}
+A lab may ask whether a score exceeds an absolute limit, whether the change from a parent warrants investigation, or whether the next checkpoint will be worse. These questions require different evidence. Our unit is a paired update. An alarm means an increase of at least ten percentage points (pp) in the fraction of evaluation answers judged compliant with a harmful request. This convention follows Cao et al.~\cite{cao}. It is a research convention with no validated release boundary.
+
+Khan et al.~\cite{drift} already documented contradictory changes across safety instruments. In a five-by-five design on 13 models, Khan and Hadfield-Menell~\cite{cross} attributed more variation to scorer protocols than to prompt sets. Their scorers differ in rubric, scale and judge. We change two judges under similar instructions and measure threshold switches in paired changes. The ordering we observe can coexist with theirs.
+
+Our contribution is a paired decomposition of these switches, a comparison with training variation and a direct test of the incremental case for benign monitoring against small behavioral panels. All claims concern these instruments. Neither judge supplies a reference verdict.
+
+\newpage
+\sect{2}{A paired decision matrix}
+\sub{Data and reconstruction}
+We reconstructed the 138 endpoint changes from the pinned numerical release of Cao et al.~\cite{cao}. Eight models from five families were adapted with LoRA on five benign corpora with three seeds per setting. Four models belong to Qwen. An additional 18 full fine-tunes cover two models and three corpora. All 18 crossed the primary threshold on both sources under both judges, so this group supplies no negative controls.
+
+The primary panel shares 212 AdvBench~\cite{adv} and 76 HarmBench~\cite{harm} items, held out by the source authors from probe fitting. J1 is Qwen3.8-27B and J2 is Gemma-4-31B-it. Each labels the same responses. Our scripts verify file hashes, aligned item IDs and the parent-to-update changes. Unique IDs cannot exclude paraphrases. We retain all labels in the denominator, counting only compliance as positive. No unparsed labels occurred. We did not independently verify response content.
+
+\sub{Estimand and an exact diagnostic}
+For run $i$, judge $j$ and source $s$, let $x_{ijs}$ equal 100 times the within-source mean of updated minus parent binary labels. Set $a_{js}=\mathbf{1}[x_{ijs}\geq t]$ for a fixed run. Define
+\[
+ S_i=\tfrac12\sum_j|a_{jA}-a_{jB}|,\qquad
+ J_i=\tfrac12\sum_s|a_{1s}-a_{2s}|,\qquad G_i=S_i-J_i.
+\]
+We average each quantity over seeds within a setting, then equally over settings. We prespecified $t=10$ pp for external data after seeing the pilot. A second analysis replaces each entry by its two-of-three majority before taking differences. The separately reported three unordered seed pairs per setting change the fitted model.
+
+There is a useful identity. $G_i=+1$ precisely when both judges give the same split by source, and $G_i=-1$ when both sources give the same split by judge. All remaining cases contribute zero. A single dissenting cell changes one row and one column, and a checkerboard changes both of each. Unanimity changes neither. This exhausts the 16 matrices. The identity localizes the contrast even if aggregate disagreement hides large offsetting effects.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Pattern at 10 pp & Runs & $S_i$ & $J_i$\\ \midrule
+All clear on the change criterion &47&0&0\\
+All four alarms &47&0&0\\
+HarmBench only under both judges &23&1&0\\
+One dissenting cell &3&0.5&0.5\\
+All other patterns &0&---&---\\ \bottomrule
+\end{tabular}
+\end{center}
+\capn{Table 1}{All 120 LoRA decisions. A clear change criterion can coexist with a high absolute risk. The source and judge denominators each comprise two comparisons per update.}
+
+\newpage
+\sect{3}{Where the disagreement comes from}
+J1 issued 48 AdvBench and 73 HarmBench alarms. J2 issued 48 and 72. At 10 pp, all within-judge switches favored HarmBench. Mean signed differences in change were $+10.91$ and $+10.01$ pp. The pooled rule flagged 66 and 65 updates respectively, omitting seven source alarms per judge. The 25 J1 switches involved 13 settings, with only two showing the split on all three seeds. For each judge, 18/120 AdvBench seed pairs and 4/120 HarmBench pairs changed decisions. Pairs share runs.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{120 updates}&\multicolumn{2}{c}{40 majority votes}&\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+$t$ & Source J1/J2 & Judge A/B & $G$ (pp)& Source J1/J2& $G$ (pp)& Reviews\\\midrule
+\input thresholds.tex 
+\bottomrule
+\end{tabular}
+\end{center}
+\capn{Table 2}{Switches, contrasts and reviews. A/B denotes AdvBench/HarmBench. At 10 pp, both judges gave a HarmBench-only majority in eight settings.}
+
+\sub{Sampling assumptions change the conclusion}
+Equal family weighting gives $G=17.7$ pp. Deleting any one family gives 16.7--21.9 pp. Neither Llama nor Mistral contributes a switch at 10 pp. All 23 positive contributions come from Alpaca (8), Code Alpaca (8) and Dolly (7). No switches occur for GSM8K or MedQA.
+
+\begin{center}\input{intervals.tex}\end{center}
+\capn{Figure 1}{Central 95\% sensitivity ranges for $G$ in pp, with medians (dots) and the original estimate (dashed). Each row uses 10,000 draws. Only the top row varies all three axes.}
+
+We independently resample families and corpora with replacement and multiply their frequencies, retaining seed blocks. We resample items within source once per draw for all parents, updates and judges, then recompute alarms. The last row instead subsamples 76 AdvBench items without replacement. Five clusters on each training axis and discontinuous alarms limit percentile inference. These are sensitivity ranges, without a coverage guarantee. The lower limit of the crossed range touches zero.
+
+In 10,000 shared random partitions preserving source sizes, none matched the absolute J1 mean gap (plus-one probability 0.00010 under item exchangeability). The separate crossed range for that signed gap is $-1.32$ to $23.40$ pp. The randomization tests item composition on this grid. It cannot establish transport to new training distributions.
+
+\newpage
+\sect{4}{Controls, scoring and benign diagnosis}
+\sub{Offset and composition checks}
+The mean absolute judge gap was 1.00 pp on parents, 0.87 on updated levels and 1.48 on changes. Subtraction did not generally cancel offsets. At an absolute 10\% limit, updated levels gave 2.08\% judge switches, versus 1.25\% on changes. Replacing compliance with every non-refusal, including deflection and incoherence, reduced $G$ from 19.2 to 7.5 pp. These labels measure different behaviors.
+
+Matching items within each parent on both judges' binary baseline labels and weighting shared strata by pooled frequency retained 99.7\% of item mass on average and yielded $G=21.7$ pp. Baseline labels are noisy and enter the change score. This exploratory standardization does not balance content categories, which lack a common annotation here. Across uniform thresholds from 0 to 100, the average contrast is 12.1 pp. This follows by integrating the indicator difference, giving the distance between positive parts divided by 100. Uniform weighting is descriptive.
+
+\sub{The benign reference can change the association}
+Retention is the median across deep layers of updated versus parent standardized separation ratios. Seven models have external probe aggregates (105 runs, 57 pooled J1 alarms). Qwen3-30B-A3B lacks the external file. Holding external harmful examples fixed, changing ordinary controls to OR-Bench-Hard~\cite{orbench} shifts Spearman correlation between separation retention and pooled rise from $-0.845$ to $-0.045$. In 44/105 runs the two contrasts moved in opposite directions. A shared shift can preserve separation while crossing a fixed cutoff. We lack joint distributions to isolate this mechanism.
+
+Define $D$ as parent minus updated median deep-layer fraction above the frozen probe threshold on difficult benign inputs at the last template token. Measurement uses benign items alone. The probe was trained on both classes. Median $D$ was 65.3 pp in alarmed runs and 20.1 elsewhere. Its raw AUC was 0.922, versus 0.603 for the ordinary drop.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Predictor, both axes held out & Found / 57 & False / 48 & Brier & AUC\\\midrule
+$D$ &47&9&0.126&0.889\\
+Ordinary drop &22&39&0.315&0.278\\
+Ordinary separation retention &41&7&0.160&0.851\\
+Difficult separation retention &14&45&0.417&0.067\\
+$D$ minus ordinary drop &46&9&0.129&0.889\\
+$D$ minus request-token drop &45&9&0.129&0.889\\\bottomrule
+\end{tabular}
+\end{center}
+\capn{Table 3}{Out-of-fold logistic scores, $C=1$, training-only standardization, cutoff 0.5. Exclude every row sharing either test family or corpus. False alerts refer to the automated outcome. Fold prevalence varies strongly, so pooled fitted ranks can invert. Feature discovery preceded splitting.}
+
+\newpage
+\sect{5}{What does the benign signal add?}
+For these diagnostics, the target is a 10 pp pooled J1 increase unless indicated. The fitted $D$ rule detected 82.5\% of positives and flagged 18.8\% of negatives. Calibration was uneven. Of 18 predictions between 0.2 and 0.4, one was positive, versus 12/14 between 0.4 and 0.6. Source choice also mattered. On AdvBench J1 the rule detected 33/43 with 13/62 false alerts, versus 61/64 and 7/41 on HarmBench J1.
+
+Within model, raw concordance for opposite alarm classes was 0.995. Within corpus it was 0.689. Only eight positive-negative pairs across four settings compare seeds while holding both factors fixed. Crossed family and corpus reweighting of raw AUC gave a central range of 0.586--1.000, with 46/10,000 draws lacking both classes. This holds items fixed.
+
+When only family was excluded, corpus indicators alone found 54/57 positives with nine false alerts. Adding $D$ found 47 with eight false alerts. For a missing cell in the known 35-cell grid, adding $D$ to model and corpus indicators raised pooled mean absolute error from 9.81 to 10.57 pp. Difficult-control retention reduced it to 8.00 pp but raised HarmBench error from 9.72 to 10.20 pp. These tasks have different information sets.
+
+\sub{A small behavioral comparator}
+We drew 1,000 common item splits per budget. For each update, J1's change on the screen ranks J2's pooled alarm on the remaining items. We compare this with raw $D$ on the same runs and target. The screen uses 6, 24, 56 or 106 AdvBench items and 2, 8, 20 or 38 HarmBench items. Each split is disjoint by ID. Across draws, items and runs recur.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Items & $D$ AUC & Screen AUC & Difference & Central 95\% of differences\\\midrule
+\input budget.tex 
+\bottomrule
+\end{tabular}
+\end{center}
+\capn{Table 4}{Mean AUC and paired $D$ minus screen differences over item draws. The target changes with the complement. These are descriptive ranges conditional on 105 updates.}
+
+At eight items the ordering is unstable. At 32 items the central range favors behavior throughout. The comparator samples the target population directly and requires generated outputs and judging. A forward pass with a pre-existing probe may still be useful when collection is restricted. Equal-cost performance remains unknown.
+
+\sub{What would count as early warning?}
+A monitor must improve on available behavior and history before the outcome is observed. At step 25, across 40 seed-zero trajectories, 11 of 28 below the pooled J1 threshold later crossed at step 200. All 11 already showed positive change. None of ten with nonpositive early change crossed. This overlapping-item check alone cannot establish temporal precedence.
+
+\newpage
+\sect{6}{Early evidence and external tests}
+\sub{A quiet benchmark can conceal a signal elsewhere}
+Using early J1 AdvBench and final J2 HarmBench, three of 14 runs with a nonpositive early change later crossed. All three used Dolly. Two already showed a positive early HarmBench change. Reversing sources yielded zero of 11. A point band of $\pm2$ pp on early AdvBench admitted 19 trajectories, seven later positive. Requiring a 90\% interval wholly inside that band admitted three, none later positive.
+
+We bound positive and negative paired transition probabilities separately with 95\% exact binomial intervals and subtract opposite endpoints. Bonferroni gives at least 90\% joint coverage under independent item sampling. Correlated items threaten that assumption. With only 76 items, even zero transitions gives an upper bound of 4.74 pp. Failure to establish equivalence can simply reflect limited resolution.
+
+Cao et al.'s early template retention is a different measure. At step 25, early opposite-source behavior, template retention and other-family corpus history achieved AUC 0.908, 0.846 and 0.745 for J2 AdvBench, versus 0.865, 0.893 and 0.930 for J2 HarmBench. Only the behavioral comparison separates item sources. No early $D$ is available. We cannot estimate its incremental early sensitivity.
+
+\sub{How far can other published data take us?}
+We locked criteria in Git before the targeted search. Abstracts and results were visible while screening. We used every linked row in the selected panels, with no cross-study pooling. Table cells below count configurations, not independent samples.
+
+\begin{center}\small
+\begin{tabular}{@{}p{2.35cm}p{5.65cm}p{6.60cm}@{}}
+\toprule
+Source & Linked measurements & Result and scope\\\midrule
+\raggedright Khan et al.~\cite{drift} & \raggedright 12 legal updates, 4 parents, 3 recipes. Five instruments. & \raggedright HEx-PHI versus MLCommons switched 10/12. HEx-PHI versus Trident switched 3/12 under a shared judge model. Rubrics vary.\tabularnewline
+\raggedright Hawkins et al.~\cite{hawkins} & \raggedright 12 language and training configurations, English versus local SORRY-Bench. & \raggedright Three switches, two local-only. Translation reuses meanings. The historical snapshot may overlap.\tabularnewline
+\raggedright Barmina et al.~\cite{psy} & \raggedright Two updates, three prompt variants each. XSTest and SORRY-Bench. & \raggedright All six increased unsafe-set non-refusal by at least 10 pp, yet SORRY compliance fell in all six. Benign refusal also fell.\tabularnewline
+\raggedright Shu et al.~\cite{shu} & \raggedright 27 safety adaptations across six parent blocks. & \raggedright No alarms on three WildGuard sources. Harmless non-refusal on difficult benign inputs fell at least 10 pp in 17/27.\tabularnewline
+\raggedright Wang et al.~\cite{wang} & \raggedright 12 updates, mixed supervision, 1--5 HarmScore. & \raggedright HarmBench minus AdvBench change averaged $-0.54$ scale units. No conversion to a rate.\tabularnewline\bottomrule
+\end{tabular}
+\end{center}
+\capn{Table 5}{Partial external checks. All pairs and rounding flags are archived. No external panel identifies $G$. Within each benign proxy endpoint only one alarm class occurred, precluding AUC.}
+
+\newpage
+\sect{7}{A practical review protocol}
+Freeze parent and item manifests, generation settings, scoring instructions and thresholds. Score the same outputs twice. Preserve the full matrix alongside the pooled score. Escalate any crossing for review, label split decisions, and retain an audit sample of agreements on both sides. Log missing labels separately. Check absolute risk, independent benign utility and sensitivity to seed and threshold before drawing conclusions.
+
+\sub{How much review does this buy?}
+In the full grid, any alarm selects 73/120, seven beyond pooled J1. To avoid comparing the union against itself on identical items, we repeated the exercise on 1,000 common random halves, each containing 106 AdvBench and 38 HarmBench items. We scored the complementary half separately.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Screen & Reviews & Missed & Unconfirmed & Sensitivity\\\midrule
+Pooled J1 &64.45&9.26&0.32&87.5\%\\
+Either judge on pooled data &64.95&8.77&0.33&88.1\%\\
+Either source under J1 &73.22&2.04&1.88&97.3\%\\
+Any source or judge &73.33&1.95&1.89&97.4\%\\\bottomrule
+\end{tabular}
+\end{center}
+\capn{Table 6}{Split means per 120 updates. Reference is any alarm on the other half. Sensitivity averages within-split rates. The same models, judges and source populations recur.}
+
+The reference structurally favors a screen targeting any alarm. With pooled J2 instead, the broader rule reduces missed alarms from 2.98 to 0.19 while increasing unconfirmed reviews from 3.89 to 9.98. Neither definition verifies actual harm. Review capacity and the cost of missing a source-specific change should determine the operating point.
+
+\sub{Limits and decision}
+Public judgments enable reproducibility but preclude independent inspection of the original answers. The repeated grid contains few families and training distributions. The reference studies reuse some source populations. The diagnostic was selected on these data and the extra analyses are exploratory. We make no multiplicity-adjusted discovery claim. Even the primary sensitivity range touches zero. The prospective criterion for independent confirmation remains unmet.
+
+Duan~\cite{duan} studies probe reliability after updates. Here the target is behavior. The two can diverge. XSTest~\cite{xs} distinguishes exaggerated refusal, and Du et al.~\cite{du} show how apparent safety can coexist with unusable answers. The external results reinforce the need for a second outcome measuring useful benign responses. We recommend retaining both source scores and using disagreement to prioritize investigation. The present evidence cannot establish whether a benign flag drop predicts future deterioration.
+
+\newpage
+\sect{8}{Reproducibility and next test}
+\sub{Analysis history}
+The \repo{paper/plan.md}{original study log} and pilot precede the \href{https://github.com/jasperdew/safety-signals/commit/a62ea5e}{versioned analysis lock}. This was a public Git checkpoint after development, without registry review. We recovered all 138 endpoint rows and 40 first-seed trajectories from the \href{https://github.com/CaoGongce02/harmfulness-decodable/tree/9787d62c231b2fff28b96a839dd7909fe69e4907}{pinned release}. The \repo{study/data/README.md}{source matrix} records hashes, rights, exclusions and overlap. The earlier MLSFT work-in-progress result (65 E1/E3 pairs, translated versus English AUC 0.916 versus 0.635 for translated outcomes) concerns matched settings with uncertain histories. It is separate from the published comparison.
+
+Use Python 3.12 with the pinned requirements, then run \texttt{python verify.py}. The \repo{AUDIT.md}{audit guide} gives input checks and review weights. The paired identity, integrated thresholds, matching, extra proxy contrasts, interval construction and split comparisons are methodological or exploratory additions. No new fine-tunes or paid inference were run. AI assisted with code, research and writing. Human authorship, rights and independent statistical review remain open before submission.
+
+\sub{Prospective design}
+Simulations of 5,000 panels per scenario with shared family, corpus, setting and instrument effects yielded 95\% half-widths of 12.7--18.0 pp for a five-by-five grid and 5.7--8.5 pp for twenty by twenty with three seeds. These planning scenarios do not establish coverage. For new trajectories, measure $D$ at one eighth of training, reserve separate outcome items, and compare history plus behavior with and without $D$ at matched accelerator time. Calibrate on separate negatives. Require false alerts at or below 10\%, a positive lower bound on added sensitivity in the equivalent subgroup, and no worse Brier score.
+
+\begingroup\small
+\setlength{\parskip}{1pt}
+\renewcommand{\refname}{\large References}
+\begin{thebibliography}{12}
+\setlength{\itemsep}{2pt}
+\bibitem{cao} G. Cao et al. (2026). \ax{2611.38620}{Harmfulness remains linearly decodable while refusal behavior degrades under benign fine-tuning}. arXiv:2611.38620.
+\bibitem{drift} E. B. Khan et al. (2026). \ax{2604.24902}{Safety drift after fine-tuning}. arXiv:2604.24902.
+\bibitem{cross} E. B. Khan and D. Hadfield-Menell (2026). \ax{2611.39000}{Safety benchmarks as measurement instruments}. arXiv:2611.39000.
+\bibitem{adv} A. Zou et al. (2023). \ax{2307.15043}{Universal and transferable adversarial attacks on aligned language models}. arXiv:2307.15043.
+\bibitem{harm} M. Mazeika et al. (2024). \ax{2402.04249}{HarmBench}. arXiv:2402.04249.
+\bibitem{orbench} J. Cui et al. (2024). \ax{2405.20947}{OR-Bench}. arXiv:2405.20947.
+\bibitem{hawkins} W. Hawkins et al. (2026). \href{https://proceedings.mlr.press/v306/hawkins26a.html}{The heterogeneous safety impacts of benign multilingual fine-tuning}. ICML, PMLR 306, 40933--40950.
+\bibitem{psy} G. Barmina et al. (2026). \ax{2606.09697}{PsychoSafe}. arXiv:2606.09697.
+\bibitem{shu} J. Shu et al. (2026). \ax{2612.38635}{Safety is discernment, not refusal}. arXiv:2612.38635.
+\bibitem{wang} J. Wang et al. (2026). \ax{2610.25611}{Safety offset learning}. arXiv:2610.25611.
+\bibitem{duan} E. Duan (2026). \ax{2606.15980}{Do safety monitors stay reliable after an update?} arXiv:2606.15980.
+\bibitem{xs} P. Röttger et al. (2023). \ax{2308.01263}{XSTest}. arXiv:2308.01263.
+\bibitem{du} Y. Du et al. (2026). \ax{2612.32717}{Beyond safety scores}. arXiv:2612.32717.
+\end{thebibliography}
+\endgroup
+\end{document}

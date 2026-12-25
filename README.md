@@ -4,13 +4,30 @@ How often does changing a benchmark change the decision about a model update?
 
 This repository reanalyzes 138 published fine-tuning runs, including 40 trajectories. It separates benchmark disagreement, the choice of benign comparison data, and the difference between diagnosing a completed update and forecasting a later one.
 
-[Read the paper](paper/Paper-6-Safety.md) · [PDF](paper/Paper-6-Safety.pdf) · [Data and methods](METHODS.md) · [Study log](paper/plan.md)
+[English paper (PDF)](paper/safety-signals.pdf) · [LaTeX](paper/safety-signals.tex) · [Lab audit guide](AUDIT.md) · [Study record](RESEARCH.md) · [Methods](METHODS.md)
 
-## Research handoff · 25 December 2026
+## Main findings · 25 December 2026
 
-[Start here for the findings, replication instructions and six follow-up experiments](CODEX.md) · [Additional results](research/seed_majority.csv)
+At a 10 percentage point threshold, swapping the benchmark source switched **20.4%** of decisions on average across two judges. Swapping the judge switched **1.25%** across sources. The difference comes from 23 updates with the same HarmBench-only alarm under both judges. A crossed sensitivity range for the difference reaches zero. Majority decisions switched in 10/40 and 9/40 settings for J1 and J2.
 
-At a 10 pp threshold, switching benchmarks changes the majority alarm across three training seeds in 10 of 40 settings for the first judge and 9 of 40 for the second. Both judges report a HarmBench-only majority in eight of the same settings. This exploratory comparison was added after the working paper.
+A difficult benign probe signal (D) has raw AUC 0.922 on completed updates. For J2 outcomes on held-out items, a 32-question J1 behavioral screen averaged 0.978 versus 0.905 for D. Costs were unavailable. Earlier D measurements are missing, so early warning remains untested.
+
+The [analysis lock](PROTOCOL.md) preceded screening [five published comparison panels](study/data/README.md). These provide partial external checks. None replicates the full source-by-judge design or D. See [all results](results/) and the [operational summary](results/summary.csv).
+
+## Reproduce the extended paper
+
+Use Python 3.12. Verification runs in a disposable copy. The paper build uses Tectonic and may download TeX support files on first use.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python verify.py
+python paper/figures.py
+tectonic paper/safety-signals.tex
+```
+
+[Original assignment](CODEX.md) · [Pilot manuscript](paper/Paper-6-Safety.md) · [Historical PDF](paper/Paper-6-Safety.pdf) · [Original study log](paper/plan.md)
 
 ## Change the alarm threshold
 
