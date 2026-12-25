@@ -102,6 +102,7 @@ def predict(d, time):
     cuts = []
     for name, cols in METHODS.items():
         cut = np.nan
+        params = {}
         test[name + "_score"] = np.nan
         test[name + "_alarm"] = np.nan
         if y.nunique() == 2:
@@ -113,13 +114,25 @@ def predict(d, time):
             def score(frame, scaler=scaler, clf=clf, cols=cols):
                 return clf.predict_proba(scaler.transform(frame[cols]))[:, 1]
 
-            q = score(test)
+            params = {"intercept": clf.intercept_[0]}
+            for j, k in enumerate(cols):
+                params["coef_" + k] = clf.coef_[0, j]
+                params["mean_" + k] = scaler.mean_[j]
+                params["scale_" + k] = scaler.scale_[j]
+            q = score(test) if len(test) else np.array([])
             test[name + "_score"] = q
             if len(cal) >= 10:
                 cut = np.quantile(score(cal), 0.9, method="higher")
                 test[name + "_alarm"] = (q > cut).astype(int)
         cuts.append(
-            dict(time=time, method=name, fit_cases=y.sum(), cal_neg=len(cal), cut=cut)
+            dict(
+                time=time,
+                method=name,
+                fit_cases=y.sum(),
+                cal_neg=len(cal),
+                cut=cut,
+                **params,
+            )
         )
     test["time"] = time
     test["equivalent"] = (test["lower" + str(time)] >= -2) & (

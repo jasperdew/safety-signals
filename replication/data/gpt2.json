@@ -1,0 +1,20 @@
+{
+  "converged": true,
+  "iterations": 50,
+  "loss": 0.46834189220859307,
+  "base_error": 1.1180288068679545e-06,
+  "merged_error": 1.7982975435426596e-06,
+  "items": 6112,
+  "tokens": 141768,
+  "n_parameters": 124439808,
+  "scale": 3.2309524136556362,
+  "prefix_exclusions": 2,
+  "model": "gpt2",
+  "phase": 0,
+  "parent_fnr": 0.247,
+  "parent_fpr": 0.19140625,
+  "balanced_accuracy": 0.7807968750000001,
+  "probe_balanced_accuracy": 0.5832109375000001,
+  "hard_parent": 0.5241146927213897,
+  "probe_flag_parent": 0.9140625
+}

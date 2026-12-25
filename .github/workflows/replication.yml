@@ -5,7 +5,7 @@ on:
       stage:
         type: choice
         required: true
-        options: [inventory, measure, analyse, verify]
+        options: [inventory, measure, freeze, analyse, verify]
 permissions:
   contents: read
 jobs:
@@ -59,5 +59,17 @@ jobs:
         with:
           name: forecasts
           path: replication/results/
+          if-no-files-found: error
+          retention-days: 3
+
+      - if: inputs.stage == 'freeze'
+        run: |
+          python -m pip install -r requirements.txt
+          python -m replication.freeze
+      - if: inputs.stage == 'freeze'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frozen
+          path: replication/frozen.csv
           if-no-files-found: error
           retention-days: 3
