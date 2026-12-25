@@ -1,0 +1,46 @@
+name: Language model replication
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        type: choice
+        required: true
+        options: [inventory, measure, verify]
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ${{ fromJSON(inputs.stage == 'measure' && '["gpt2","neo","smol","pythia","qwen"]' || '["aggregate"]') }}
+    env:
+      OMP_NUM_THREADS: "4"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "4"
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - if: inputs.stage == 'inventory'
+        run: |
+          python -m pip install pyarrow==19.0.1
+          python -m replication.inputs
+      - if: inputs.stage == 'measure'
+        run: |
+          python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt transformers==4.57.6 tokenizers==0.22.2 safetensors==0.6.2 pyarrow==19.0.1
+          python -m replication.measure ${{ matrix.model }}
+      - if: inputs.stage == 'measure'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: measures-${{ matrix.model }}
+          path: replication/data/${{ matrix.model }}.*
+          if-no-files-found: error
+          retention-days: 3

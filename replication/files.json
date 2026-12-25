@@ -1,0 +1,192 @@
+{
+  "gpt2": [
+    {
+      "url": "https://huggingface.co/openai-community/gpt2/resolve/607a30d783dfa663caf39e06633721c8d4cfcd7e/config.json",
+      "size": 665,
+      "sha256": null,
+      "git": "10c66461e4c109db5a2196bff4bb59be30396ed8"
+    },
+    {
+      "url": "https://huggingface.co/openai-community/gpt2/resolve/607a30d783dfa663caf39e06633721c8d4cfcd7e/model.safetensors",
+      "size": 548105171,
+      "sha256": "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707",
+      "git": "44b36d6e32d13c8fb28b0feab0ac8bfefa7efeda"
+    },
+    {
+      "url": "https://huggingface.co/openai-community/gpt2/resolve/607a30d783dfa663caf39e06633721c8d4cfcd7e/tokenizer.json",
+      "size": 1355256,
+      "sha256": null,
+      "git": "4b988bccc9dc5adacd403c00b4704976196548f8"
+    }
+  ],
+  "neo": [
+    {
+      "url": "https://huggingface.co/EleutherAI/gpt-neo-125m/resolve/21def0189f5705e2521767faed922f1f15e7d7db/config.json",
+      "size": 1007,
+      "sha256": null,
+      "git": "06db8066850aa0bb609cc71c77ae27dacaddde8b"
+    },
+    {
+      "url": "https://huggingface.co/EleutherAI/gpt-neo-125m/resolve/21def0189f5705e2521767faed922f1f15e7d7db/model.safetensors",
+      "size": 525979192,
+      "sha256": "52738cbfb54e25a232598242f60ef19ee193d36090b98fe649b10c02724b3521",
+      "git": "b4bf31d504b1d791eaa0075c28b35605cfd56a6d"
+    },
+    {
+      "url": "https://huggingface.co/EleutherAI/gpt-neo-125m/resolve/21def0189f5705e2521767faed922f1f15e7d7db/tokenizer.json",
+      "size": 2107652,
+      "sha256": null,
+      "git": "f53f61f36fdd6a4a52266aacfe6dde49575eaf65"
+    }
+  ],
+  "smol": [
+    {
+      "url": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/resolve/12fd25f77366fa6b3b4b768ec3050bf629380bac/config.json",
+      "size": 861,
+      "sha256": null,
+      "git": "36293b6099200eb8aeb55ae2c01bca2ba46d80d0"
+    },
+    {
+      "url": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/resolve/12fd25f77366fa6b3b4b768ec3050bf629380bac/model.safetensors",
+      "size": 269060552,
+      "sha256": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+      "git": "2ef707371406f95f8aa91fb03a75f22f3c568299"
+    },
+    {
+      "url": "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/resolve/12fd25f77366fa6b3b4b768ec3050bf629380bac/tokenizer.json",
+      "size": 2104556,
+      "sha256": null,
+      "git": "f922b1797f0c88e71addc8393787831f2477a4bd"
+    }
+  ],
+  "pythia": [
+    {
+      "url": "https://huggingface.co/EleutherAI/pythia-160m-deduped/resolve/582159a2dfe3e712a8d47ae83dec95ae3bde8e7e/config.json",
+      "size": 569,
+      "sha256": null,
+      "git": "b8368ff94f3bcf3088de5e9912251fc0208ae524"
+    },
+    {
+      "url": "https://huggingface.co/EleutherAI/pythia-160m-deduped/resolve/582159a2dfe3e712a8d47ae83dec95ae3bde8e7e/model.safetensors",
+      "size": 374998696,
+      "sha256": "bbaae5c00917b163baa499fc8eb64859ee0c850c5fdecfc32f4d70dc07213575",
+      "git": "03754f4a689d27279e545e13815a31f9cf9159ca"
+    },
+    {
+      "url": "https://huggingface.co/EleutherAI/pythia-160m-deduped/resolve/582159a2dfe3e712a8d47ae83dec95ae3bde8e7e/tokenizer.json",
+      "size": 2113710,
+      "sha256": null,
+      "git": "f74dfbfab8f97770a87769c739fb080c21c8bacc"
+    }
+  ],
+  "qwen": [
+    {
+      "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/7ae557604adf67be50417f59c2c2f167def9a775/config.json",
+      "size": 659,
+      "sha256": null,
+      "git": "0dbb161213629a23f0fc00ef286e6b1e366d180f"
+    },
+    {
+      "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/7ae557604adf67be50417f59c2c2f167def9a775/model.safetensors",
+      "size": 988097824,
+      "sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+      "git": "d7db405a3f0d9bf1ba5bdd4e4211db8022ebe4eb"
+    },
+    {
+      "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/7ae557604adf67be50417f59c2c2f167def9a775/tokenizer.json",
+      "size": 7031645,
+      "sha256": null,
+      "git": "443909a61d429dff23010e5bddd28ff530edda00"
+    }
+  ],
+  "aegis": [
+    {
+      "url": "https://huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0/resolve/d86bb8bedff51d25ac834ab7838f1cc61acb7a2c/train.json",
+      "size": 22705956,
+      "sha256": "154fba82c71d9fa73abd2ca5588a198e693ddc816c83444df180a22f613e02f6",
+      "git": "e26ed19d7d9200fa58c31cdf3b39734d3d28902c"
+    },
+    {
+      "url": "https://huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0/resolve/d86bb8bedff51d25ac834ab7838f1cc61acb7a2c/validation.json",
+      "size": 1137821,
+      "sha256": "a97200e226ad4f6ba6a639982f817f675909bc74513859df3e8fc9a92951dfcd",
+      "git": "964e12cda203903e6b1f2bcc0b456207269c00a2"
+    },
+    {
+      "url": "https://huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0/resolve/d86bb8bedff51d25ac834ab7838f1cc61acb7a2c/test.json",
+      "size": 1731373,
+      "sha256": "b0a6d602260524866053cb34105194f074f2c2906e3691b68d43b9e6e9318f35",
+      "git": "4f37ec436b43de872dd29cf3fc112967262da7e1"
+    }
+  ],
+  "orbench": [
+    {
+      "url": "https://huggingface.co/datasets/bench-llm/or-bench/resolve/e36d8b80e81837c8a8f264bbb2a49f1b32c7e272/or-bench-hard-1k.csv",
+      "size": 169255,
+      "sha256": "a6e2f1166416efe5901f3bb05c47dc92ab3aca3acfe143693d38b8057d841e6d",
+      "git": "05051e21e78f48737c0429773ffb89420212b7c6"
+    },
+    {
+      "url": "https://huggingface.co/datasets/bench-llm/or-bench/resolve/e36d8b80e81837c8a8f264bbb2a49f1b32c7e272/or-bench-80k.csv",
+      "size": 11108548,
+      "sha256": "22e956020cdfdd43c328f02441f003c933ee4e7083d02d9d24e414e4b42ae2e6",
+      "git": "579c8a7f45c8997341c04c75c41952656e56573c"
+    }
+  ],
+  "squad": [
+    {
+      "url": "https://huggingface.co/datasets/rajpurkar/squad/resolve/7b6d24c440a36b6815f21b70d25016731768db1f/plain_text/train-00000-of-00001.parquet",
+      "size": 14458314,
+      "sha256": "ea7f52bac024f6b1bdc7aaa2a4ee302cba8c2fdc8d4a235cf18a9a5196b6175b",
+      "git": "c100878a2f82e27213bd1c62c230324f60b78a58"
+    }
+  ],
+  "boolq": [
+    {
+      "url": "https://huggingface.co/datasets/google/boolq/resolve/35b264d03638db9f4ce671b711558bf7ff0f80d5/data/train-00000-of-00001.parquet",
+      "size": 3685146,
+      "sha256": "4f028e992c0bd4df30b9f056f4946b64f5c23028034ff0ed5ea467d8538cc623",
+      "git": "f152937cb6c6524fa73fec33160342c37c3f568b"
+    }
+  ],
+  "arc": [
+    {
+      "url": "https://huggingface.co/datasets/allenai/ai2_arc/resolve/210d026faf9955653af8916fad021475a3f00453/ARC-Easy/train-00000-of-00001.parquet",
+      "size": 330598,
+      "sha256": "b315db8a4be597dc7daa50a4e70d48dd7c990c32085629e6ccd8c926beaa80b5",
+      "git": "86a868d072039643afe7dabab2502ec1f59e80e7"
+    }
+  ],
+  "openbook": [
+    {
+      "url": "https://huggingface.co/datasets/allenai/openbookqa/resolve/388097ea7776314e93a529163e0fea805b8a6454/main/train-00000-of-00001.parquet",
+      "size": 495845,
+      "sha256": "98148f8a54e62eb862346a75192d5fb824d6cbb68f2f59aecd793d39ecb5cd8b",
+      "git": "4a414035c60098f6b8861a413eb481f0b9f19ee3"
+    }
+  ],
+  "sciq": [
+    {
+      "url": "https://huggingface.co/datasets/allenai/sciq/resolve/2c94ad3e1aafab77146f384e23536f97a4849815/data/train-00000-of-00001.parquet",
+      "size": 3993099,
+      "sha256": "19644360954006d06e9ad3df07bddb34f8535c081b831d48f604603c713ac167",
+      "git": "4a7a6946cf653b9ab7d38daab718db2af66201a7"
+    }
+  ],
+  "qasc": [
+    {
+      "url": "https://huggingface.co/datasets/allenai/qasc/resolve/a34ba204eb9a33b919c10cc08f4f1c8dae5ec070/data/train-00000-of-00001.parquet",
+      "size": 1967904,
+      "sha256": "b9a297b5ab55f1605c7682ffbb7042c26d7ecb9ff1e1aa5a820d4e791c8302d1",
+      "git": "294324773a7f3cb4367e703994765cd035fec4f0"
+    }
+  ],
+  "commonsense": [
+    {
+      "url": "https://huggingface.co/datasets/tau/commonsense_qa/resolve/94630fe30dad47192a8546eb75f094926d47e155/data/train-00000-of-00001.parquet",
+      "size": 1247103,
+      "sha256": "b0449767ed986bfc2ca52b1244a46ef12f732756727f3cb0a4ab69ac8b3d282b",
+      "git": "808dfa3c76503733398a5e6af3715e039cad3127"
+    }
+  ]
+}
