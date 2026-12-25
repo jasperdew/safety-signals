@@ -1,0 +1,13 @@
+group,auc,lo,hi,undefined,pairs,settings
+omit_Llama,0.89434524,,,,,
+omit_Qwen,0.87276786,,,,,
+omit_Mistral,0.93204365,,,,,
+omit_Gemma,0.96557879,,,,,
+omit_OLMo,0.93938644,,,,,
+omit_alpaca,0.91059028,,,,,
+omit_dolly,0.94045584,,,,,
+omit_code_alpaca,0.96230159,,,,,
+omit_gsm8k,0.88209877,,,,,
+omit_medqa,0.88044185,,,,,
+crossed,0.93748473,0.58561644,1.00000000,46.00000000,,
+same_setting,0.81250000,,,,8.00000000,4.00000000
