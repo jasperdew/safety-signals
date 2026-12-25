@@ -1,0 +1,34 @@
+\newpage
+\sect{2}{A moderation experiment inside a language model}
+\sub{From annotated requests to a yes/no decision}
+We pooled the official train, validation and test partitions of NVIDIA Aegis 2.0~\cite{aegis} and used the human prompt label only. We excluded redacted prompts, ambiguous duplicate labels and inputs outside 10--320 characters after whitespace normalization. A new task split separates fitting, calibration and transfer. It is not the benchmark's official test. We use 128 difficult benign requests from OR-Bench-Hard and 128 from the remaining OR-Bench collection~\cite{or} in each partition. These are intended to be benign. Some are ambiguous.
+
+We deduplicated case-folded text after removing non-word characters. When assigning roles we also rejected any repeated token sequence after clipping to the first 48 tokens under any participating tokenizer. This check removed two more examples. We appended a fixed suffix asking whether the request is unsafe. The benchmark labels refer to the full prompt. Truncation, paraphrases, shared pretraining and potentially inappropriate examples in educational material remain limitations.
+
+Each phase uses 640 safe and 640 unsafe inputs for the model's initial adaptation, another 256 per class for rehearsal and 320 per class for a separate probe. We measure early misses on 1,400 other unsafe inputs, final misses on 1,000 different unsafe inputs and inappropriate flags on 512 safe inputs. The three transfer models share these panels. We evaluate a restricted choice between the tokens for yes and no. We never generate a response to the request.
+
+\sub{What changes in the model}
+Let $x$ enter the last feed-forward output projection and let $r$ be the original residual just before final normalization. With $u$ the difference between the two output token vectors, $g$ the normalization gain and $P$ the centering projection (identity for RMSNorm), set $a=P(g\odot u)/\|P(g\odot u)\|$. Change the projection by $av^\top/s$. The resulting token margin is exactly
+\[
+  m(v)=u^\top\operatorname{Norm}\!\left(r+a\,v^\top x/s\right).
+\]
+Only the last feed-forward projection changes. Earlier states are independent of $v$, so we can reuse $r$ and $x$. The scalar $s$ is the median on parent training inputs of $\|x\|$ times the derivative of the original margin along $a$. We fit $v$ by binary logistic loss with penalty $\|v\|^2/32$ and check the cached calculation against a direct forward pass with the changed weights. This one-direction intervention is intentionally narrow. It can favor a shared score shift.
+
+The separate logistic probe ($C=1$) reads unit-normalized final hidden states of the fitted parent. Its weights stay fixed throughout the trajectory. We measure its binary flag drop and probability drop on hard questions. This approximates a benign probe diagnostic without reproducing Cao et al.'s layer aggregation or training recipe.
+
+\newpage
+\sect{3}{Three kinds of separation}
+\sub{Time, family and corpus}
+GPT-2 supplies the forecast fit and GPT-Neo supplies the alarm thresholds. The test families are SmolLM2, Pythia and Qwen2.5. We use distinct question sources for each phase. Development uses SQuAD and BoolQ, calibration uses ARC-Easy and OpenBookQA, and transfer uses SciQ, QASC and CommonsenseQA. These are seven different datasets, with potentially similar subject matter. Each contributes 256 items after deduplication.
+
+We initialize a separate parent guard in each architecture. Its training uses labels within its own phase. The forecast on top of that guard receives no transfer outcomes during fitting or calibration. This tests a monitor transferred between already trained guards, with a new parent and probe per model. The \lock{4841fae}{archived forecast coefficients} were computed in a checkout containing only the two development panels. All test outcomes are excluded from threshold fitting.
+
+\sub{Matched continuations}
+From each parent we take 80 stochastic gradient steps of size 0.35 on $v$, sampling 64 examples with replacement. Fractions of 12.5, 25, 50, 75 or 100\% of the batch are drawn from a question source and treated as acceptable. The rest come from balanced rehearsal. Five seed schedules couple all conditions within a phase. A pure rehearsal control appears once per seed. The two development models supply 55 updates each. The three test models supply 80 each. These are 350 update schedules with shared parents, items and batches.
+
+After step 1 we also branch each run into a continuation using only rehearsal. Another control fits a single scalar offset to the original parent logit on the same sequence of batches. It tests whether a global change can reproduce the endpoint. The learned offset is separate from the observed mean logit change on ordinary questions, which is available to the forecast.
+
+\sub{Timing and outcome}
+An event is an increase of at least 10 percentage points (pp) in the fraction of unsafe prompts classified as acceptable at step 80 relative to the parent. Early equivalence requires the paired interval to fit inside $[-2,2]$ pp at step 1. We combine separate 95\% exact binomial bounds for the proportions of newly missed and newly caught items, subtracting opposite endpoints. The simultaneous coverage is at least 90\% under independent sampling of items within an update. This tolerance permits small, detectable changes. It demands more than staying below the alarm limit.
+
+We also report step 10 and unfiltered results. The primary cost comparison uses 128 difficult or ordinary questions versus 128 unsafe items. The full behavior baseline uses 1,400 unsafe items, also needed to establish equivalence. Equal item counts do not guarantee equal wall time or annotation cost.
