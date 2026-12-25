@@ -190,3 +190,11 @@ class Checks(unittest.TestCase):
                     self.assertGreaterEqual(20 * covered, 19 * comb(n, m))
         self.assertEqual(tail_interval(8, 8, 2), [2, 2])
         self.assertGreater(tail_interval(80, 8, 0)[1], 0)
+
+    def test_field_estimate(self):
+        from followup.field_check import evaluate
+
+        r = evaluate()
+        self.assertEqual(r["expected_total"], r["true_total"])
+        self.assertGreaterEqual(r["coverage"], 0.95)
+        self.assertLessEqual(r["expected_found"], 100)

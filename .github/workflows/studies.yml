@@ -53,6 +53,7 @@ jobs:
         run: |
           python -m followup.analyse
           python -m followup.typeset
+          python -m followup.field_check
           python -m unittest discover -s followup -p 'test_*.py'
       - if: inputs.stage == 'verify' || inputs.stage == 'rebuild'
         run: |

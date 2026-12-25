@@ -1,5 +1,19 @@
 # Safety Signals
 
+## Two follow-up working papers
+
+**[How many safety regressions can a lab afford to find?](paper/allocation.pdf)** · [LaTeX](paper/allocation.tex) · [Decision tables](followup/outputs/policies.csv)
+
+With 32 judgments per update and 60 follow-up slots, the balanced two-source maximum recovered 81.92% of held-out reference alarms versus 82.38% for HarmBench alone. Of 12.82 misses on average for the latter, 12.59 were forced by capacity. The reference is an automated decision on disjoint items. Its correctness remains unresolved.
+
+**[When benign questions predict the training schedule](paper/forecast.pdf)** · [LaTeX](paper/forecast.tex) · [Frozen transfer results](followup/outputs/transfer1_metrics.csv)
+
+We trained linear moderation models and tested an early question signal. At the planned time there were no future cases among behaviorally equivalent updates. After an exploratory earlier measurement, a new within-corpus panel gave 140/142 detections and 11/26 false alarms. Adding the signal to known exposure and behavior recovered eight additional cases and introduced nine false alarms. The original LLM probe still lacks linked early measurements.
+
+[Design history, data rights and reproduction](followup/README.md) · [Cloud verification](https://github.com/jasperdew/safety-signals/actions/workflows/studies.yml) · [Blind review sampling](AUDIT.md#review-an-incomplete-queue)
+
+## Original measurement study
+
 How often does changing a benchmark change the decision about a model update?
 
 This repository reanalyzes 138 published fine-tuning runs, including 40 trajectories. It separates benchmark disagreement, the choice of benign comparison data, and the difference between diagnosing a completed update and forecasting a later one.

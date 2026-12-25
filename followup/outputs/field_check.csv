@@ -1,0 +1,2 @@
+ranked,ranked_cases,sentinels,sentinel_cases,tail,estimated_cases_outside_ranked,estimated_cases_unreviewed,estimated_total,true_total,lower,upper,expected_total,rmse,coverage,expected_found
+80,80,20,16,175,140.0,124.0,220.0,229,181,243,229.0,13.13578511,0.98552428,97.02857143

@@ -63,7 +63,7 @@ Even a ranking with perfect knowledge must leave the first term unresolved. Hold
 \draw[teal,thick] plot[mark=*,mark size=1.6pt] coordinates {\HCurve};
 \draw[rust,thick] plot[mark=square*,mark size=1.5pt] coordinates {\MaxCurve};
 \node[rust,anchor=west] at (6.2,2.1) {Balanced max};
-\node[teal,anchor=east] at (5.65,1.2) {H only};
+\node[teal,anchor=east] at (5.25,1.24) {H only};
 \node at (5,-0.68) {Share of updates reviewed (\%)};
 \end{tikzpicture}
 \end{center}
@@ -98,19 +98,21 @@ At 10 pp, all three final disagreements came from one training condition. H6 at 
 \newpage
 \sect{5}{A review protocol for model updates}
 \sub{Before collecting results}
-Define the unit as one parent--update pair. Specify the relevant failure, which outcomes require immediate escalation, the threshold, the numerical reference, the number of judgments and the follow-up budget. Reserve disjoint verification items by semantic group where identifiers permit. If severe outcomes have unequal costs, replace the equal-value ranking objective before comparing screens.
+Define the parent--update pair, failure, threshold, reference, judgment budget and review capacity. Reserve verification items by semantic group. Specify emergency escalations and weight unequal costs before comparing screens.
 
 \sub{During screening}
 Keep source-specific changes, denominators and judge disagreement visible. Evaluate both a threshold rule and a ranked queue. Use a prespecified lottery at the cut. In a live audit, reserve some capacity for random checks outside that queue and record inclusion probabilities. Reviewers should be blinded to the ranking and resolve ambiguous responses independently. Our simulations have verification labels for every candidate. A lab that verifies only alerts cannot estimate its missed-case rate from those alerts.
 
+In a \dataref{field_check}{post hoc queue check} we ranked the 255 transfer updates by the companion paper's frozen step-1 behavior-plus-dose score. All 80 top-ranked updates and 16 of 20 random checks from the remaining 175 were cases. The estimated total was $80+175(16/20)=220$ versus 229 known cases. Inverting hypergeometric tails at 2.5\% gave $[181,243]$. Conditional on this ranking and complete labels, summing over all possible random hit counts gives 98.55\% coverage and root mean squared error of 13.14 cases. This quantifies sampling error only.
+
 \sub{At the decision}
-Report misses, excess misses, actual workload and changes in false positives against the same reference. If shortfall dominates, quantify the benefit of expanding the queue. If selection dominates, compare alternative rankings at that capacity. Check the result across model families, domains, judges, repeated training and evaluation times. Preserve a manual escalation path for unsupported strata. The numerical policy comparison was tested retrospectively. Human review, monetary costs and release decisions remain unevaluated.
+Report misses, excess misses, workload and false alarms. When shortfall dominates, assess expanding the queue. When selection dominates, compare rankings at that capacity. Repeat across families, domains, judges, seeds and times. Human review, monetary costs and release decisions remain unevaluated.
 
 \sub{Limits and reproducibility}
 The original grid overrepresents Qwen and includes a single item bank. Exact source labels do not measure semantic independence. The moderation panels share a corpus, algorithm and intervention. Repeated controls in the first panel increase the weight of straightforward negatives. Independent evaluation on multiple new families and corpora with human-adjudicated paired responses remains necessary. The \repo{followup/README.md}{reproduction guide} records selection, data rights, computation and deviations. This AI-assisted analysis used public numerical releases and public labelled comments. It exports no prompt text, responses or trained weights.
 
-{\small
-\begin{thebibliography}{9}\setlength{\itemsep}{2pt}
+{\footnotesize
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
 \bibitem{cao} G. Cao et al. (2026). \ax{2611.38620}{Harmfulness remains linearly decodable while refusal behavior degrades under benign fine-tuning}. arXiv:2611.38620.
 \bibitem{cross} E. B. Khan and D. Hadfield-Menell (2026). \ax{2611.39000}{Safety benchmarks as measurement instruments}. arXiv:2611.39000.
 \bibitem{small} G. Zhang, F. E. Dorner and M. Hardt (2025). \ax{2506.07673}{How benchmark prediction from fewer data misses the mark}. arXiv:2506.07673.

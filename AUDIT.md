@@ -33,3 +33,24 @@ A feasibility cohort of 5 families × 5 corpora × 3 seeds needs 75 genuine runs
 For the simulated target of 20 × 20 × 3 plus 20 parents, the same conservative accounting gives 702,720 generated safety answers, 1,405,440 judge labels, 1,464,000 benign probe items and 244,000 utility answers. Price locally as training hours × hourly rate plus measured inference hours × rate and review hours × rate. Example planning assumption only, 2 GPU-hours per training run and 100 GPU-hours of inference at 1 currency unit/hour plus 64 hours at 40 units/hour would total 5,060 units. This is not a hardware estimate or quote. Profile a small authorized batch first. Require approval before paid resources, recruitment or submission.
 
 S5 needs early D from the same training history, disjoint fit, calibration and evaluation sets, a fixed behavioral equivalence test and measured compute. At 76 early items even zero changed labels cannot establish ±2 pp under our conservative interval. Enlarge the early panel before collecting. Reserve separate families and corpora for development and calibration beyond the validation target. A study without eligible positives cannot estimate early sensitivity.
+
+## Review an incomplete queue
+
+The [capacity experiments](paper/allocation.pdf) compare ranked queues using complete numerical references. In a live deployment, a team that sees only the highest scores cannot measure how many failures it missed. Before unblinding, freeze the queue size, the emergency escalation rules and a random review budget. Exclude mandatory escalations first and account for them separately. Use opaque IDs assigned before scoring. The reviewer must not have the ledger or any fields identifying scores or sampling strata.
+
+The standard-library tool accepts a roster with exactly two fields, `id,score`. Choose a fresh output directory and keep the seed with the audit record. Scores must be finite. For example, with 255 eligible updates, 100 reviews and 20 random checks, the tool breaks ties at random, takes the highest 80, samples 20 of the remaining 175 uniformly without replacement, then shuffles the combined review list.
+
+```bash
+python -m followup.review sample scores.csv review-run --slots 100 --sentinels 20 --seed 91
+python -m followup.review estimate review-run/ledger.csv adjudicated.csv
+```
+
+Only `review.csv` goes to blinded reviewers, together with the evidence needed to score each ID. Save the independently adjudicated results as `adjudicated.csv` with columns `id,case` and 0/1 outcomes. Stop on unresolved cases. The estimator rejects missing, extra and duplicated verdicts. The tool does not send data to anyone.
+
+For R confirmed cases in the ranked group and X in m random checks from a remainder of M, the estimated total is R + MX/m. The unreviewed estimate is (M/m − 1)X. The exact conditional 95% interval inverts each hypergeometric tail at 2.5% and adds R. It conditions on the realized ranked group, assumes verified labels and covers that finite queue only. It cannot correct biased adjudication, attrition, future shift, repeated sampling until a favorable result or cherry-picked seeds. The checks include exhaustive small-population coverage and unbiasedness on a toy roster.
+
+In a post hoc software check, we took `run` and `history_behavior_score` from the [transfer predictions](followup/outputs/transfer1_predictions.csv) as id and score. We joined the step-80 case indicator only after sampling. With the settings above there were 80 cases in the ranked group and 16 in the random sample. The estimate was 220 [181, 243] versus 229 known cases. This demonstrates uncertainty in an incomplete audit. It is not human validation.
+
+## Validate an early-warning claim
+
+Freeze warning time, equivalence tolerance, endpoint, expected future training mix and the tolerable false-alarm rate. Use a separate calibration panel with numerous distinct stable updates at each exposure level. A low-risk control replicated across topic labels counts once when estimating support. Compare ordinary and difficult benign questions against a generic score offset, known schedule and early behavior. Retain the operating point on a new panel. Report false alarms by representation and exposure alongside the pooled rate. If the equivalent stratum has no cases, report sensitivity as undefined. A future release needs a new check whenever training policy, model family or prevalence changes.
