@@ -30,9 +30,12 @@ def crossed(d, cols, rng, n):
     w = np.ones((n, len(d)))
     for col in cols:
         g, labels = pd.factorize(d[col])
-        w *= rng.multinomial(
+        factors = rng.multinomial(
             len(labels), np.full(len(labels), 1 / len(labels)), size=n
         )[:, g]
+        if col == "topic" and "single_control" in d and d.single_control.all():
+            factors[:, d.dose.to_numpy() == 0] = 1
+        w *= factors
     return w
 
 
@@ -167,9 +170,12 @@ def cao(n=2000, curve=None):
     return rows
 
 
-def moderation(d, n=2000, curve=None):
-    v = np.load(OUT / "moderation.npz")["changes"]
-    if v.shape != (540, 2, 160) or not np.isin(v, [-1, 0, 1]).all():
+def moderation(d, n=2000, curve=None, transfer=False):
+    v = np.load(OUT / ("transfer.npz" if transfer else "moderation.npz"))["changes"]
+    if (
+        v.shape != (255 if transfer else 540, 2, 160)
+        or not np.isin(v, [-1, 0, 1]).all()
+    ):
         raise ValueError("Bad item export")
     v = v[d.run.to_numpy()]
     rng = np.random.default_rng(719)
@@ -187,7 +193,7 @@ def moderation(d, n=2000, curve=None):
         frontier(curve, "guard", scores, y)
     compare(
         rows,
-        "guard",
+        "transfer" if transfer else "guard",
         32,
         scores,
         {"natural": y},

@@ -103,3 +103,36 @@ class Checks(unittest.TestCase):
         for r in records:
             self.assertAlmostEqual(r["misses"], max(0, 6 - r["capacity"]))
             self.assertAlmostEqual(r["excess_misses"], 0)
+
+    def test_topic_free_control_weights(self):
+        from followup.compare import crossed
+
+        f = pd.DataFrame(
+            {
+                "model": ["a"] * 3,
+                "topic": ["city", "city", "news"],
+                "dose": [0, 1, 1],
+                "single_control": [True] * 3,
+            }
+        )
+        w = crossed(f, ["model", "topic"], np.random.default_rng(42), 100)
+        np.testing.assert_array_equal(w[:, 0], 1)
+        np.testing.assert_array_equal(w[:, 1] + w[:, 2], 2)
+
+    def test_new_partitions(self):
+        u = pd.read_csv(OUT / "transfer.csv")
+        t = pd.read_csv(OUT / "trajectories.csv")
+        for k in ["seed", "topic", "model"]:
+            self.assertFalse(set(u[k]) & set(t[k]))
+        self.assertEqual(len(u[(u.dose == 0) & (u.step == 1)]), 15)
+        self.assertFalse(u.loc[u.step != 80, "outcome"].notna().any())
+        self.assertTrue(u.loc[u.step == 80, "outcome"].notna().all())
+
+    def test_forecast_horizon(self):
+        from followup.analyse import join_steps
+
+        u = pd.read_csv(OUT / "transfer.csv")
+        d = join_steps(u, 1, 255)
+        self.assertTrue((d.step == 1).all())
+        np.testing.assert_array_equal(d.hard, u.loc[u.step == 1, "hard"])
+        np.testing.assert_array_equal(d.outcome, u.loc[u.step == 80, "outcome"])

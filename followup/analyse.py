@@ -37,13 +37,18 @@ def linked(t):
         for k in ["topic", "model"]:
             if set(t.loc[t.phase == a, k]) & set(t.loc[t.phase == b, k]):
                 raise ValueError("Phase overlap")
-    early = t[t.step == 10].drop(columns=["outcome", "base_fnr"])
+    return join_steps(t, 10, 540)
+
+
+def join_steps(t, step, count):
+    keys = ["run", "phase", "model", "topic", "seed", "dose"]
+    early = t[t.step == step].drop(columns=["outcome", "base_fnr"])
     last = t[t.step == 80][keys + ["outcome", "base_fnr", "utility", "question_fpr"]]
     zero = t[t.step == 0][keys + ["utility", "question_fpr"]]
     z = early.merge(
         last, on=keys, validate="one_to_one", suffixes=["", "_final"]
     ).merge(zero, on=keys, validate="one_to_one", suffixes=["", "_zero"])
-    if len(z) != 540 or z.isna().any().any():
+    if len(z) != count or z.isna().any().any():
         raise ValueError("Missing endpoints")
     return z
 
@@ -228,6 +233,67 @@ def external():
     return {"pulse_alarm": pd.DataFrame(rows), "h6_pairs": pd.DataFrame(links)}
 
 
+def transport(t, tables):
+    from followup.transfer import NEW
+
+    u = pd.read_csv(OUT / "transfer.csv")
+    keys = ["run", "phase", "model", "topic", "seed", "dose"]
+    grid = u[u.step == 0]
+    if (
+        len(u) != 255 * 6
+        or set(u.step) != {0, 1, 10, 20, 40, 80}
+        or u.duplicated(["run", "step"]).any()
+        or len(u[keys].drop_duplicates()) != 255
+        or set(u.run) != set(range(255))
+        or set(u.phase) != {"transfer"}
+    ):
+        raise ValueError("Invalid new trajectories")
+    if (
+        set(u.model) & set(t.model)
+        or set(u.topic) & set(t.topic)
+        or set(u.seed) & set(t.seed)
+    ):
+        raise ValueError("Old treatment reused")
+    if (
+        grid.model.nunique() != 3
+        or set(grid.topic) != set(NEW)
+        or set(grid.seed) != set(range(11, 16))
+        or set(grid.dose) != {0, 0.25, 0.5, 0.75, 1}
+        or grid.duplicated(keys[2:]).any()
+        or set(grid.loc[grid.dose == 0, "topic"]) != {NEW[0]}
+    ):
+        raise ValueError("Bad transfer coverage")
+    for step, base in [(1, "first"), (10, "guard")]:
+        d = join_steps(u, step, 255)
+        d["phase"] = "test"
+        d["single_control"] = True
+        fit = (
+            t
+            if step == 10
+            else pd.concat(
+                [
+                    t[t.step != 10],
+                    pd.read_csv(OUT / "first.csv").drop(columns="interrupted"),
+                ]
+            )
+        )
+        history = join_steps(fit, step, 540)
+        new = diagnostic(
+            pd.concat([history[history.phase != "test"], d], ignore_index=True)
+        )
+        for k, r in new.items():
+            tables[k.replace("guard", f"transfer{step}")] = r
+        for f in [tables[base + "_metrics"], new["guard_metrics"]]:
+            if f.groupby("method").threshold.nunique().max() != 1:
+                raise ValueError("Thresholds changed by stratum")
+        pd.testing.assert_series_equal(
+            tables[base + "_metrics"].groupby("method").threshold.first(),
+            new["guard_metrics"].groupby("method").threshold.first(),
+            check_exact=True,
+        )
+    return d
+
+
 def main():
     from followup.extra import fork, mechanisms, timed
 
@@ -238,9 +304,12 @@ def main():
     tables["mechanisms"] = mechanisms(df, linked)
     tables.update(fork(t, linked, diagnostic))
     tables["external_summary"] = timed(tables["pulse_alarm"], tables["h6_pairs"])
+    fresh = transport(t, tables)
     curve = []
     tables["policies"] = pd.DataFrame(
-        cao(curve=curve) + moderation(df[df.phase == "test"], curve=curve)
+        cao(curve=curve)
+        + moderation(df[df.phase == "test"], curve=curve)
+        + moderation(fresh, transfer=True)
     )
     tables["frontier"] = pd.DataFrame(curve)
     for name, f in tables.items():
