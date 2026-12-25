@@ -16,7 +16,7 @@ The [analysis lock](PROTOCOL.md) preceded screening [five published comparison p
 
 ## Reproduce the extended paper
 
-Use Python 3.12. Verification runs in a disposable copy. The paper build uses Tectonic and may download TeX support files on first use.
+Run the [manual cloud verification](https://github.com/jasperdew/safety-signals/actions/workflows/reproduce.yml) on GitHub Actions or use Python 3.12 locally. Verification runs in a disposable copy. The paper build uses Tectonic and may download TeX support files on first use.
 
 ```bash
 python3.12 -m venv .venv
