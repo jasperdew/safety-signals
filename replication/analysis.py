@@ -220,14 +220,18 @@ def summarize_test(t):
 
 
 def run():
+    from replication.conditional import within
+
     d, meta = read()
     output = ROOT / "results"
     output.mkdir(exist_ok=True)
     tables = {"metrics": [], "paired": [], "support": [], "calibration": []}
+    tables["within"] = []
     predictions = []
     for time in (1, 10):
         t, cuts = predict(d, time)
         tables["calibration"] += cuts
+        tables["within"] += within(t, METHODS, SINGLES)
         for key, rows in zip(
             ["metrics", "paired", "support"], summarize_test(t), strict=True
         ):
